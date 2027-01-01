@@ -1,69 +1,106 @@
 <!doctype html>
-<html lang="ru">
-<head>
+<html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#030506"><title>Для Ксюши 🌹</title>
+<meta name="theme-color" content="#020303"><title>Для Ксюши</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030506;color:#fff;font-family:Georgia,serif}
-body{background:radial-gradient(ellipse at 50% 46%,#142019 0,#070d0c 38%,#020405 78%)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020303;color:#d9e8e3}
+body{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 canvas{position:absolute;inset:0;width:100%;height:100%}
-h1{position:absolute;top:5.5%;left:0;width:100%;margin:0;text-align:center;font:600 clamp(17px,4.8vw,25px) Georgia,serif;letter-spacing:.08em;color:#ffe0e4;text-shadow:0 0 12px #ff315e,0 0 30px #a60031}
-.sub{position:absolute;top:calc(5.5% + 35px);width:100%;text-align:center;font:10px monospace;letter-spacing:.28em;color:#a8c9bc}
-.art{position:absolute;width:min(98vw,600px);height:min(122vw,710px);max-height:72vh;left:50%;top:48%;transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 0 22px #8f001f88) contrast(1.12) saturate(1.12)}
-.rose{transform-origin:50% 53%;animation:bloom 2.8s cubic-bezier(.2,.8,.2,1) both, sway 7s ease-in-out 2.8s infinite}
-@keyframes bloom{from{transform:scale(.18);opacity:.1}to{transform:scale(1);opacity:1}}
-@keyframes sway{0%,100%{rotate:-1deg}50%{rotate:1deg}}
-.heart{transform-origin:50% 50%;animation:heartbeat 1.8s ease-in-out infinite}
-@keyframes heartbeat{0%,100%{transform:scale(1)}15%{transform:scale(1.09)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
-.note{position:absolute;bottom:4%;left:5%;right:5%;text-align:center;color:#e6c6a0;font-size:clamp(15px,4vw,20px);font-style:italic;text-shadow:0 0 12px #e6a14c}
-.small{display:block;margin-top:8px;font:9px monospace;letter-spacing:.2em;color:#88b9b1}
-</style></head>
-<body>
-<canvas id="stars"></canvas>
-<h1>ДЛЯ ТЕБЯ, КСЮША ❤️</h1><div class="sub">ОДНА ОСОБЕННАЯ РОЗА</div>
-<svg class="art" viewBox="0 0 500 600" role="img" aria-label="Объёмная красная роза для Ксюши">
-<defs>
- <radialGradient id="petal" cx="45%" cy="28%" r="80%"><stop stop-color="#b91b36"/><stop offset=".34" stop-color="#76051f"/><stop offset=".75" stop-color="#30020e"/><stop offset="1" stop-color="#0b0105"/></radialGradient>
- <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff9aa1"/><stop offset=".45" stop-color="#a9183b"/><stop offset="1" stop-color="#26030d"/></linearGradient>
- <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#427b50"/><stop offset=".5" stop-color="#0e3928"/><stop offset="1" stop-color="#06170f"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <filter id="soft"><feGaussianBlur stdDeviation="1.8"/></filter>
-</defs>
-<!-- stem and leaves -->
-<path d="M250 390 C248 450 250 500 247 558" fill="none" stroke="#1b5736" stroke-width="12"/>
-<path d="M245 493 C176 423 104 437 92 485 C145 533 203 528 245 493Z" fill="url(#leaf)" stroke="#5b9663" stroke-width="2"/>
-<path d="M250 475 C321 407 390 425 408 472 C359 527 298 519 250 475Z" fill="url(#leaf)" stroke="#5b9663" stroke-width="2"/>
-<path d="M244 495L116 475M251 478L383 461" stroke="#9bc38a" opacity=".55" stroke-width="1.5"/>
-<!-- outer petals, each distinct and layered -->
-<g class="rose" stroke="url(#edge)" stroke-width="3" stroke-linejoin="round">
- <path d="M250 345 C160 390 76 342 77 259 C78 205 128 168 183 197 C126 124 169 73 228 100 C246 52 307 56 322 109 C383 76 431 127 382 201 C451 181 472 245 429 301 C405 355 321 382 250 345Z" fill="#390414"/>
- <path d="M250 350 C163 364 105 316 115 251 C123 199 164 180 205 209 C158 147 193 111 239 137 C267 91 319 119 311 169 C365 129 405 177 367 226 C423 232 413 301 367 329 C329 352 285 355 250 350Z" fill="url(#petal)"/>
- <path d="M249 334 C179 350 139 307 147 258 C155 216 185 202 220 225 C190 179 221 149 254 174 C286 139 326 166 309 210 C358 185 383 225 348 260 C377 296 325 344 249 334Z" fill="#4b0419"/>
- <path d="M250 315 C193 328 165 294 178 258 C188 230 211 224 232 241 C211 207 238 185 260 207 C285 184 310 204 295 237 C332 224 350 258 321 279 C321 310 283 325 250 315Z" fill="url(#petal)"/>
- <path d="M250 290 C213 302 194 278 204 252 C212 233 229 232 242 245 C232 220 252 208 267 224 C286 209 301 228 287 247 C309 246 315 269 294 282 C283 296 266 298 250 290Z" fill="#69051e"/>
- <path d="M250 277 C232 284 219 268 226 253 C231 243 241 242 249 250 C246 235 260 230 268 240 C279 234 286 248 275 257 C287 266 271 282 250 277Z" fill="#3c0617"/>
- <path d="M250 267 C239 269 237 257 245 253 C251 248 260 254 257 262 C255 268 248 269 244 264" fill="none" stroke="#b52b4b" stroke-width="4"/>
-</g>
-<!-- fine petal highlights -->
-<g fill="none" stroke="#c64b63" opacity=".72" stroke-width="2">
- <path d="M112 256Q122 188 190 205"/><path d="M151 302Q171 333 224 326"/>
- <path d="M313 151Q368 157 374 207"/><path d="M332 312Q373 293 367 260"/>
- <path d="M203 220Q211 183 242 177"/><path d="M286 210Q303 187 319 202"/>
-</g>
-<!-- symmetrical heart -->
-<g class="heart" filter="url(#glow)" transform="translate(250 55)">
- <path d="M0 43 C-13 30 -48 7 -48 -17 C-48 -48 -10 -55 0 -25 C10 -55 48 -48 48 -17 C48 7 13 30 0 43Z" fill="#ff174d" stroke="#ff9aac" stroke-width="2"/>
-</g>
-<!-- gold orbit, behind flower -->
-<path d="M82 372 C-3 285 80 165 244 164 C420 162 498 265 419 347 C360 409 130 421 77 333 C32 258 129 211 244 216 C379 221 458 307 400 393 C351 466 154 477 91 414" fill="none" stroke="#ffc96b" stroke-width="4" opacity=".9" filter="url(#glow)"/>
-<path d="M82 372 C-3 285 80 165 244 164 C420 162 498 265 419 347" fill="none" stroke="#fff0b5" stroke-width="1.4"/>
-</svg>
-
+.heading{position:absolute;top:7.2%;width:100%;text-align:center;font:10px Georgia,serif;letter-spacing:.18em;color:#d6d1c9;text-shadow:0 0 8px #fff5}
+.code{position:absolute;left:5%;right:5%;bottom:3.3%;height:74px;border:1px solid #242b2a;border-radius:7px;background:rgba(9,11,12,.94);box-shadow:0 8px 25px #000b;padding:8px 10px;font-size:8px;line-height:1.55;color:#8eaaa0}
+.dots{display:flex;gap:4px;margin-bottom:5px}.dots i{width:5px;height:5px;border-radius:50%;background:#e56b61}.dots i:nth-child(2){background:#e4b85e}.dots i:nth-child(3){background:#6aaf83}
+.code .kw{color:#d58ab0}.code .fn{color:#8ed2c3}.code .str{color:#d9c18a}
+</style></head><body>
+<canvas id="c"></canvas>
+<div class="heading">ДЛЯ ТЕБЯ, КСЮША</div>
+<div class="code"><div class="dots"><i></i><i></i><i></i></div>
+<div><span class="kw">const</span> wish = <span class="str">"Ксюша, ты особенная"</span>;</div>
+<div><span class="kw">const</span> flower = <span class="fn">growRose</span>();</div>
+<div><span class="kw">for</span> (const petal of flower) { <span class="fn">petal.glow()</span>; }</div>
+</div>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-const c=document.getElementById('stars'),x=c.getContext('2d');let w,h,d,ss=[];
-function size(){d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);ss=Array.from({length:75},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+.2,p:Math.random()*6.28}))}
-function frame(t){x.clearRect(0,0,w,h);for(const s of ss){let a=.2+.55*(.5+.5*Math.sin(t*.0008+s.p));x.fillStyle=(s.p%2<1)?`rgba(255,176,112,${a*.55})`:`rgba(255,92,112,${a*.38})`;x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}requestAnimationFrame(frame)}
-addEventListener('resize',size);size();requestAnimationFrame(frame);
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,D,cx,cy,scale,pts=[],stars=[],start=performance.now();
+const rand=(a,b)=>a+Math.random()*(b-a);
+function rosePoint(layer,u,v){
+ // Nested, overlapping rose petals. Coordinates form a compact spiral bloom.
+ const count=[5,6,7,8,9][layer], radius=[13,25,39,54,68][layer];
+ const a=u*Math.PI*2 + layer*.61;
+ const spread=(v-.5)*[.9,1.08,1.22,1.38,1.52][layer];
+ const r=radius*(.36+.64*Math.sin(Math.PI*u*.5))*(.82+.18*Math.cos(spread*2));
+ const x=Math.cos(a+spread)*r;
+ const y=Math.sin(a+spread)*r*.73 + (v-.5)*radius*.42;
+ return [x,y];
+}
+function resize(){
+ D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;ctx.setTransform(D,0,0,D,0,0);
+ cx=W/2;scale=Math.min(W/360,H/720,1.12);cy=H*.49;
+ pts=[];stars=[];
+ // Five rings of petals; particles sit on petal surfaces and edges, not a generic cone.
+ for(let l=0;l<5;l++){
+  let n=[180,230,290,360,420][l];
+  for(let i=0;i<n;i++){
+   let u=(i/n)+rand(-.008,.008),v=rand(.04,.96),[x,y]=rosePoint(l,u,v);
+   pts.push({x,y,l,phase:rand(0,6.28),delay:rand(1.0,4.2),size:rand(.65,1.35),seed:Math.random()});
+  }
+ }
+ // leafy base and stem particles
+ for(let side of [-1,1])for(let i=0;i<100;i++){
+  let t=rand(0,1),x=side*(8+75*t),y=105+36*t+rand(-12,12);
+  pts.push({x,y,l:5,phase:rand(0,6.28),delay:rand(2.5,4.8),size:rand(.7,1.4),seed:Math.random()});
+ }
+ for(let i=0;i<55;i++)pts.push({x:rand(-5,5),y:135+rand(0,100),l:6,phase:rand(0,6.28),delay:rand(2.8,4.5),size:rand(.6,1.1),seed:Math.random()});
+ for(let i=0;i<85;i++)stars.push({x:rand(0,W),y:rand(0,H),r:rand(.25,.8),p:rand(0,6.28)});
+}
+function heart(x,y,s,a){
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.globalAlpha=a;ctx.shadowColor='#f34b70';ctx.shadowBlur=15;
+ ctx.beginPath();ctx.moveTo(0,15);ctx.bezierCurveTo(-8,8,-27,-4,-27,-18);ctx.bezierCurveTo(-27,-34,-7,-39,0,-23);ctx.bezierCurveTo(7,-39,27,-34,27,-18);ctx.bezierCurveTo(27,-4,8,8,0,15);ctx.closePath();
+ ctx.fillStyle='#ed4968';ctx.fill();ctx.restore();
+}
+function frame(now){
+ let t=(now-start)/1000;ctx.clearRect(0,0,W,H);
+ // very restrained dust in the black background
+ for(const s of stars){ctx.fillStyle=`rgba(100,166,151,${.10+.18*(.5+.5*Math.sin(t+s.p))})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill();}
+ const bloom=Math.max(0,Math.min(1,(t-1.0)/3.3));const heartRise=Math.max(0,Math.min(1,(t-2.7)/1.2));
+ const ox=cx,oy=cy+4*scale;
+ // Rose particles: dark ruby and muted turquoise code-glow, with restrained warm highlights.
+ for(const p of pts){
+  let appear=Math.max(0,Math.min(1,(t-p.delay)/.85));
+  if(!appear)continue;
+  let x=ox+p.x*scale*bloom,y=oy+p.y*scale*bloom;
+  if(p.l===5){x=ox+p.x*scale*bloom;y=oy+p.y*scale*bloom;}
+  if(p.l===6){x=ox+p.x*scale*bloom;y=oy+p.y*scale*bloom;}
+  const wave=.5+.5*Math.sin(t*1.7+p.phase);
+  const ruby=p.l<5 && (p.l<2 || p.seed>.52);
+  let alpha=appear*(.42+.5*wave);
+  ctx.fillStyle=ruby?`rgba(${125+Math.floor(wave*75)},${13+Math.floor(wave*22)},${35+Math.floor(wave*34)},${alpha})`:`rgba(${43+Math.floor(wave*35)},${157+Math.floor(wave*75)},${139+Math.floor(wave*70)},${alpha*.82})`;
+  ctx.shadowBlur=2.5*scale;ctx.shadowColor=ruby?'#a00c2e':'#27c7ad';
+  let r=p.size*scale*(.8+.35*wave);
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  if(p.seed>.94 && p.l<5 && appear>.8){ctx.font=`${7*scale}px monospace`;ctx.fillStyle=`rgba(157,205,185,${alpha*.62})`;ctx.fillText(p.seed>.975?'01':'10',x+2,y-2);}
+ }
+ ctx.shadowBlur=0;
+ // Golden helix traces the silhouette from the base to the heart, gradually drawing on.
+ let progress=Math.max(0,Math.min(1,(t-6.0)/3.0));
+ if(progress>0){
+  ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
+  const end=progress* Math.PI*5.6;
+  ctx.beginPath();
+  for(let i=0;i<=260*progress;i++){
+   let q=i/260,ang=q*Math.PI*5.6-Math.PI/2,rad=84-16*q;
+   let x=Math.cos(ang)*rad,y=118-q*245+Math.sin(ang)*7;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle='rgba(255,195,103,.15)';ctx.lineWidth=7;ctx.shadowColor='#ffc36b';ctx.shadowBlur=12;ctx.stroke();
+  ctx.strokeStyle='#e7b96b';ctx.lineWidth=1.35;ctx.shadowBlur=7;ctx.stroke();ctx.restore();
+ }
+ // Heart starts as the seed, then rises to the top of the fully formed rose.
+ let hx=cx, hy=cy+5*scale- heartRise*180*scale;
+ let heartAlpha=Math.min(1,t/.5);
+ heart(hx,hy,scale*(.45+.55*Math.min(1,t/1.2)),heartAlpha);
+ requestAnimationFrame(frame);
+}
+addEventListener('resize',resize);resize();requestAnimationFrame(frame);
 </script></body></html>
