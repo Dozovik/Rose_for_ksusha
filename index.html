@@ -1,19 +1,17 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#030303">
-<title>Для Ксюши</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030303"><title>Для Ксюши</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030303;color:#eee}
 body{min-height:100svh;display:grid;place-items:center;font-family:ui-monospace,Consolas,monospace}
 .screen{width:min(100%,760px);min-height:100svh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 18px 70px}
 .boot{position:absolute;top:12%;left:8%;right:8%;font-size:11px;line-height:1.9;color:#aaa}.boot span{color:#ef3151}
 .content{text-align:center;margin:auto 0;width:100%}.prompt{font-size:12px;color:#ddd;margin:0 0 24px}
-button{border:1px solid #e52a4a;background:#a9082b;color:#fff;padding:14px 21px;font:600 12px ui-monospace,monospace;letter-spacing:.07em;box-shadow:0 0 20px #e9003330}
+button{border:1px solid #e52a4a;background:#a9082b;color:#fff;padding:14px 21px;font:600 12px ui-monospace,monospace;letter-spacing:.07em;box-shadow:0 0 20px #e9003330;cursor:pointer}
 .hint{font-size:9px;color:#777;margin-top:14px}
-.heart-wrap{display:none;width:min(94vw,560px);height:min(105vw,560px);max-height:68svh;align-items:center;justify-content:center}
+.heart-wrap{display:none;width:min(96vw,590px);height:min(110vw,590px);max-height:70svh;align-items:center;justify-content:center}
 .heart-wrap.show{display:flex;animation:appear 1.1s ease both}svg{width:100%;height:100%;overflow:visible}
 .word{font-family:Georgia,'Times New Roman',serif;font-weight:600;fill:#d83a52}
 .word.alt{fill:#a9213a}.word.light{fill:#ed6277}
@@ -25,7 +23,7 @@ button{border:1px solid #e52a4a;background:#a9082b;color:#fff;padding:14px 21px;
 <body><main class="screen">
 <div class="boot" id="boot"><div><span>[system]</span> Initializing heart.PROTOCOL...</div><div>[status] <span id="status">LOADING</span></div></div>
 <section class="content" id="intro"><div class="prompt">› Секретное сообщение для тебя. Открой его</div><button id="open">♥ СЕКРЕТНОЕ СООБЩЕНИЕ</button><div class="hint">нажми, чтобы открыть</div></section>
-<section class="heart-wrap" id="heartWrap"><svg viewBox="0 0 520 520" role="img" aria-label="Сердце из слов"><g id="words"></g></svg></section>
+<section class="heart-wrap" id="heartWrap"><svg viewBox="0 0 520 520" role="img" aria-label="Облако слов в форме сердца"><g id="words"></g></svg></section>
 <section class="message" id="message">Ксюша, ты делаешь этот мир красивее просто тем, что ты в нём есть.<small>С ТЕПЛОМ И НЕЖНОСТЬЮ ♥</small></section>
 <div class="footer">[ PRIVATE MESSAGE // ONLY FOR YOU ]</div>
 </main>
@@ -33,50 +31,53 @@ button{border:1px solid #e52a4a;background:#a9082b;color:#fff;padding:14px 21px;
 setTimeout(()=>document.getElementById('status').textContent='READY',850);
 const phrases=['I love you','Te amo','Я люблю тебя','Je t’aime','Ti amo','愛してる','Ich liebe dich','Seni seviyorum','Люблю тебя','사랑해','Mi amor','Kocham cię','Forever','Моя радость','Aşkım','Mon amour','My heart','幸福'];
 const ns='http://www.w3.org/2000/svg', group=document.getElementById('words');
-const curve=[];
-for(let i=0;i<=1440;i++){
- const t=i/1440*Math.PI*2;
- const x=16*Math.pow(Math.sin(t),3);
- const y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
- curve.push({x,y});
+
+// Symmetric, classic ❤ silhouette. Words remain separate text elements,
+// arranged in centered rows whose width follows the heart contour.
+function inHeart(x,y){
+ const X=(x-260)/190;
+ const Y=(270-y)/190;
+ return Math.pow(X*X+Y*Y-1,3)-X*X*Math.pow(Y,3)<=0;
 }
-const minX=Math.min(...curve.map(p=>p.x)),maxX=Math.max(...curve.map(p=>p.x));
-const minY=Math.min(...curve.map(p=>p.y)),maxY=Math.max(...curve.map(p=>p.y));
-function rowBounds(ySvg){
- const yn=maxY-(ySvg-65)/(390)*(maxY-minY);
- const xs=curve.filter(p=>Math.abs(p.y-yn)<.10).map(p=>p.x);
- if(xs.length<2)return null;
- const lo=Math.min(...xs),hi=Math.max(...xs);
- const mapX=x=>260+(x-minX)/(maxX-minX)*340;
- return [mapX(lo)+8,mapX(hi)-8];
+function horizontalSpan(y){
+ let first=-1,last=-1;
+ for(let x=20;x<=500;x+=0.5){
+  if(inHeart(x,y)){if(first<0)first=x;last=x;}
+ }
+ return first<0?null:[first+8,last-8];
 }
 function buildHeart(){
  group.replaceChildren();
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- const fontSize=11;
+ const fontSize=10.5,gap=10;
  ctx.font=`600 ${fontSize}px Georgia`;
- for(let y=83;y<=435;y+=25){
-   const b=rowBounds(y); if(!b||b[1]-b[0]<30)continue;
-   const left=b[0],right=b[1], available=right-left;
-   const chosen=[];let used=0,idx=Math.floor(y/25);
-   while(chosen.length<18){
-     const phrase=phrases[(idx*3+chosen.length*5)%phrases.length];
-     const w=ctx.measureText(phrase).width;
-     const gap=12;
-     if(used+w+gap>available)break;
-     chosen.push({phrase,w});used+=w+gap;
-   }
-   if(!chosen.length)continue;
-   used-=12;let x=260-used/2;
-   chosen.forEach((item,j)=>{
-     const t=document.createElementNS(ns,'text');
-     t.setAttribute('x',x+item.w/2);t.setAttribute('y',y);
-     t.setAttribute('text-anchor','middle');t.setAttribute('font-size',fontSize);
-     t.setAttribute('class',((idx+j)%6===0)?'word light':((idx+j)%3===0?'word alt':'word'));
-     t.textContent=item.phrase;t.style.opacity='0';t.style.transition=`opacity ${.35+(j%3)*.16}s ease`;
-     group.appendChild(t);requestAnimationFrame(()=>setTimeout(()=>t.style.opacity='.96',Math.min(idx*55+j*45,1500)));
-     x+=item.w+12;
+ let row=0;
+ for(let y=105;y<=435;y+=20){
+  const span=horizontalSpan(y);
+  if(!span||span[1]-span[0]<38)continue;
+  const maxWidth=span[1]-span[0],items=[];
+  let total=0,attempt=0;
+  while(attempt<phrases.length*2){
+   const phrase=phrases[(row*7+attempt*5)%phrases.length];
+   const width=ctx.measureText(phrase).width;
+   const next=total+(items.length?gap:0)+width;
+   if(next>maxWidth)break;
+   items.push({phrase,width});total=next;attempt++;
+  }
+  if(items.length){
+   let x=(span[0]+span[1]-total)/2;
+   items.forEach((item,j)=>{
+    const node=document.createElementNS(ns,'text');
+    node.setAttribute('x',x+item.width/2);node.setAttribute('y',y);
+    node.setAttribute('text-anchor','middle');node.setAttribute('font-size',fontSize);
+    node.setAttribute('class',(row+j)%8===0?'word light':((row+j)%3===0?'word alt':'word'));
+    node.textContent=item.phrase;node.style.opacity='0';node.style.transition=`opacity ${.35+(j%3)*.14}s ease`;
+    group.appendChild(node);
+    requestAnimationFrame(()=>setTimeout(()=>node.style.opacity='.96',Math.min(row*38+j*42,1400)));
+    x+=item.width+gap;
    });
+  }
+  row++;
  }
 }
 document.getElementById('open').addEventListener('click',()=>{
