@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030303">
+  <title>Для Ксюши</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #030303;
+      color: #f5e9ec;
+    }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    .page {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at center, rgba(65, 5, 20, .12), transparent 58%),
+        #030303;
+    }
+    .heading {
+      position: absolute;
+      top: max(8vh, 34px);
+      left: 0;
+      width: 100%;
+      text-align: center;
+      color: #d7c6ca;
+      font-size: 11px;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    #heart {
+      position: absolute;
+      left: 50%;
+      top: 47%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .heart-word {
+      position: absolute;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      color: #e94b70;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      line-height: 1;
+      font-size: var(--word-size, 7px);
+      letter-spacing: .01em;
+      text-shadow:
+        0 0 4px rgba(255, 35, 91, .55),
+        0 0 10px rgba(255, 35, 91, .22);
+      opacity: 0;
+      animation: reveal .65s ease forwards;
+    }
+    .heart-word:nth-child(3n) { color: #ff6a87; }
+    .heart-word:nth-child(5n) { color: #c92f55; }
+    @keyframes reveal {
+      to { opacity: .98; }
+    }
+    .private {
+      position: absolute;
+      bottom: max(5vh, 25px);
+      left: 0;
+      width: 100%;
+      text-align: center;
+      color: #656064;
+      font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .2em;
+    }
+    @media (max-width: 360px) {
+      .private { font-size: 8px; letter-spacing: .13em; }
+      .heading { font-size: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .heart-word { animation: none; opacity: .98; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="heading">Для тебя, Ксюша</div>
+    <div id="heart" aria-label="Сердце, составленное из признаний в любви"></div>
+    <div class="private">[ PRIVATE MESSAGE // ONLY FOR YOU ]</div>
+  </main>
+
+  <script>
+    (() => {
+      const heart = document.getElementById("heart");
+
+      // Короткие признания на разных языках — повторяются по всему контуру.
+      const phrases = [
+        "Я тебя люблю", "I love you", "Te amo", "Je t’aime",
+        "Seni seviyorum", "Ich liebe dich", "愛してる", "사랑해",
+        "Kocham cię", "Ti amo", "Eu te amo", "Я люблю тебя",
+        "我爱你", "Σ’ αγαπώ", "Ik hou van jou", "Обичам те",
+        "Aşkım", "Mon amour", "Mi amor", "Люблю тебя"
+      ];
+
+      // 96 точек равномерно проходят по параметру t от 0 до 2π.
+      const POINTS = 96;
+      const TAU = Math.PI * 2;
+
+      function drawHeart() {
+        heart.replaceChildren();
+
+        // Используем размер и ширину, и высоту экрана — удобно для телефонов.
+        const screenUnit = Math.min(window.innerWidth, window.innerHeight);
+        const scale = Math.min(
+          screenUnit * 0.76 / 32,
+          screenUnit * 0.64 / 34
+        );
+
+        // Габариты контейнера соответствуют диапазону уравнения.
+        const width = 32 * scale;
+        const height = 34 * scale;
+        heart.style.width = `${width}px`;
+        heart.style.height = `${height}px`;
+
+        // Центрируем математическую фигуру внутри контейнера.
+        const centerX = width / 2;
+        const centerY = height / 2;
+
+        for (let i = 0; i < POINTS; i++) {
+          const t = (i / POINTS) * TAU;
+
+          const x = 16 * Math.pow(Math.sin(t), 3);
+          const y = 13 * Math.cos(t)
+            - 5 * Math.cos(2 * t)
+            - 2 * Math.cos(3 * t)
+            - Math.cos(4 * t);
+
+          const span = document.createElement("span");
+          span.className = "heart-word";
+          span.textContent = phrases[i % phrases.length];
+
+          // Переводим математические координаты в экранные.
+          // У CSS ось Y направлена вниз, поэтому инвертируем y.
+          const left = centerX + x * scale;
+          const top = centerY - y * scale;
+
+          span.style.left = `${left}px`;
+          span.style.top = `${top}px`;
+          span.style.setProperty("--word-size", `${Math.max(5, Math.min(8, screenUnit * 0.017))}px`);
+          span.style.animationDelay = `${i * 12}ms`;
+
+          // Центр каждого слова точно совпадает с рассчитанной точкой контура.
+          span.style.transform = "translate(-50%, -50%)";
+
+          heart.appendChild(span);
+        }
+      }
+
+      drawHeart();
+
+      // Пересчитываем координаты при повороте телефона или изменении окна.
+      let resizeTimer;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(drawHeart, 120);
+      });
+    })();
+  </script>
+</body>
+</html>
