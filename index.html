@@ -1,767 +1,1814 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Для Ксюши</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg-void: #000000;
-      --bg-wine: #1b0a14;
-      --accent-rose: #f4a3b8;
-      --accent-gold: #f0c987;
-      --text-main: #f6edf2;
-      --text-muted: #b8a3b0;
-      --border-soft: rgba(244, 163, 184, 0.22);
-      --panel-bg: rgba(16, 8, 13, 0.78);
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>heart.PROTOCOL_v2.0 // Для Ксюши</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet">
+    <style>
+        /* Global reset and viewport lock */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #000000;
+            color: #e5e7eb;
+            font-family: 'JetBrains Mono', monospace;
+            user-select: none;
+        }
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      background: var(--bg-void);
-      color: var(--text-main);
-      font-family: 'JetBrains Mono', monospace;
-      overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
+        /* Screen visibility management */
+        .screen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s ease;
+            overflow: hidden;
+        }
 
-    .preview-bar {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 100;
-      display: inline-flex;
-      gap: 6px;
-      padding: 5px;
-      border-radius: 8px;
-      background: rgba(10, 8, 10, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
-    }
+        .screen.is-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
 
-    .preview-btn {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid transparent;
-      border-radius: 5px;
-      padding: 5px 10px;
-      font-family: inherit;
-      font-size: 11px;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      white-space: nowrap;
-    }
+        /* Screen 1: Terminal Intro */
+        #screen-intro {
+            z-index: 30;
+            background-color: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+        }
 
-    .preview-btn:hover {
-      color: var(--text-main);
-      background: rgba(255, 255, 255, 0.06);
-    }
+        #intro-stars-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+            pointer-events: none;
+        }
 
-    .preview-btn.active {
-      color: var(--bg-void);
-      background: var(--accent-rose);
-      font-weight: 600;
-    }
+        .terminal-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 580px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: #07070a;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            overflow: hidden;
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.75);
+        }
 
-    .screen {
-      position: fixed;
-      inset: 0;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
+        .terminal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.8rem 1.15rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
 
-    .screen.active {
-      display: flex;
-      opacity: 1;
-    }
+        .window-dots {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
 
-    /* Screen 1: Midnight-wine starry intro */
-    #screen-intro {
-      background: radial-gradient(circle at 50% 35%, #2b0f1f 0%, var(--bg-wine) 48%, #070306 100%);
-    }
+        .window-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            opacity: 0.85;
+        }
 
-    #intro-stars {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
+        .dot-red { background: #e06c75; }
+        .dot-yellow { background: #e5c07b; }
+        .dot-green { background: #98c379; }
 
-    .intro-content {
-      position: relative;
-      z-index: 2;
-      width: min(520px, 92vw);
-      padding: 24px;
-      text-align: left;
-    }
+        .terminal-title {
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 0.08em;
+        }
 
-    .type-line {
-      min-height: 1.7em;
-      font-size: clamp(14px, 2.2vw, 18px);
-      line-height: 1.7;
-      color: var(--text-main);
-      margin-bottom: 8px;
-    }
+        .terminal-body {
+            padding: 1.7rem 1.55rem 1.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            text-align: left;
+        }
 
-    .type-cursor {
-      display: inline-block;
-      width: 9px;
-      height: 1.05em;
-      vertical-align: -2px;
-      background: var(--accent-rose);
-      margin-left: 4px;
-      animation: blink 0.9s steps(1) infinite;
-    }
+        .terminal-line {
+            font-size: clamp(0.84rem, 2.7vw, 1.02rem);
+            line-height: 1.55;
+            min-height: 1.55em;
+            word-break: break-word;
+        }
 
-    @keyframes blink {
-      50% { opacity: 0; }
-    }
+        .line-system { color: #ff4d6d; font-weight: 500; }
+        .line-status { color: #4ade80; font-weight: 500; }
+        .line-msg { color: #f8fafc; margin-top: 0.2rem; }
 
-    .intro-actions {
-      margin-top: 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-    }
+        .cursor {
+            display: inline-block;
+            width: 0.55em;
+            height: 1.08em;
+            background: rgba(255, 255, 255, 0.8);
+            vertical-align: text-bottom;
+            margin-left: 2px;
+            animation: blink 0.9s step-end infinite;
+        }
 
-    .secret-btn {
-      background: rgba(244, 163, 184, 0.1);
-      color: var(--text-main);
-      border: 1px solid var(--accent-rose);
-      border-radius: 0;
-      padding: 12px 20px;
-      font-family: inherit;
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
 
-    .secret-btn:hover {
-      background: rgba(244, 163, 184, 0.22);
-      transform: translateY(-1px);
-    }
+        .action-area {
+            margin-top: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
 
-    .intro-hint {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
+        .secret-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.8rem 1.65rem;
+            background: rgba(255, 77, 109, 0.18);
+            border: 1px solid rgba(255, 118, 148, 0.68);
+            color: #fff5f7;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(0.82rem, 2.4vw, 0.92rem);
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+        }
 
-    /* Screen 2: Pure flat #000000 typographic heart */
-    #screen-heart {
-      background: #000000;
-      cursor: pointer;
-    }
+        .secret-btn:hover,
+        .secret-btn:focus-visible {
+            background: rgba(255, 77, 109, 0.3);
+            border-color: rgba(255, 215, 224, 0.92);
+            transform: translateY(-1px);
+            outline: none;
+        }
 
-    #heart-canvas {
-      width: min(760px, 96vw);
-      height: min(640px, 82vh);
-      display: block;
-    }
+        .hint-text {
+            margin-top: 0.9rem;
+            font-size: clamp(0.73rem, 2vw, 0.8rem);
+            color: rgba(255, 255, 255, 0.48);
+        }
 
-    .heart-next-hint {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 11px;
-      color: rgba(255, 255, 255, 0.52);
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 6px 12px;
-      cursor: pointer;
-    }
+        /* Screen 2: Heart Canvas */
+        #screen-heart {
+            z-index: 20;
+            background-color: #000000;
+        }
 
-    /* Screen 3: Balanced 420px interactive postcard */
-    #screen-dedication {
-      background: radial-gradient(circle at 50% 25%, #26101c 0%, #090508 72%);
-      padding: 64px 16px 24px;
-    }
+        #heart-stars-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+            pointer-events: none;
+        }
 
-    .postcard {
-      width: min(420px, 94vw);
-      background: var(--panel-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      position: relative;
-      z-index: 2;
-    }
+        #heart-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 2;
+        }
 
-    .postcard-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: var(--accent-gold);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      padding-bottom: 10px;
-    }
+        .heart-controls {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            flex-wrap: wrap;
+        }
 
-    .postcard-title {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
+        .heart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.35rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: opacity 0.5s ease, transform 0.35s ease, background 0.25s ease, border-color 0.25s ease;
+            backdrop-filter: blur(8px);
+        }
 
-    .warm-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(240, 201, 135, 0.25);
-      border-radius: 10px;
-      padding: 16px;
-      min-height: 112px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
+        #replay-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: rgba(255, 255, 255, 0.78);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+        }
 
-    .warm-text {
-      font-size: 14px;
-      line-height: 1.65;
-      color: var(--text-main);
-      transition: opacity 0.22s ease;
-    }
+        #replay-btn:hover,
+        #replay-btn:focus-visible {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            outline: none;
+        }
 
-    .warm-text.fading {
-      opacity: 0;
-    }
+        #next-page-btn {
+            background: rgba(155, 22, 59, 0.24);
+            border: 1px solid rgba(212, 85, 119, 0.68);
+            color: #fce8ee;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(1rem, 3vw, 1.18rem);
+            letter-spacing: 0.08em;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(10px);
+        }
 
-    .warm-counter {
-      font-size: 11px;
-      color: var(--accent-rose);
-      text-align: right;
-    }
+        #next-page-btn.is-visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
 
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
+        #next-page-btn:hover,
+        #next-page-btn:focus-visible {
+            background: rgba(155, 22, 59, 0.42);
+            border-color: rgba(235, 145, 170, 0.92);
+            outline: none;
+        }
 
-    .action-btn {
-      background: rgba(244, 163, 184, 0.14);
-      color: var(--text-main);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 12px;
-      cursor: pointer;
-      transition: background 0.18s ease, transform 0.12s ease;
-    }
+        /* Screen 3: Editorial Dedication */
+        #screen-dedication {
+            z-index: 10;
+            background:
+                radial-gradient(circle at 50% 26%, rgba(122, 16, 45, 0.34) 0%, rgba(36, 12, 28, 0.65) 46%, rgba(4, 3, 7, 0.99) 100%),
+                #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
 
-    .action-btn:hover {
-      background: rgba(244, 163, 184, 0.25);
-    }
+        #dedication-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            pointer-events: none;
+        }
 
-    .action-btn:active {
-      transform: scale(0.98);
-    }
+        .dedication-glow {
+            position: absolute;
+            width: min(85vw, 520px);
+            height: min(85vw, 520px);
+            background: radial-gradient(circle, rgba(230, 194, 139, 0.2) 0%, rgba(122, 16, 45, 0.14) 48%, rgba(230, 194, 139, 0) 72%);
+            pointer-events: none;
+            z-index: 1;
+            animation: haloPulse 5s ease-in-out infinite;
+        }
 
-    .burst-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 4px;
-    }
+        @keyframes haloPulse {
+            0%, 100% { transform: scale(0.94); opacity: 0.72; }
+            50% { transform: scale(1.06); opacity: 1; }
+        }
 
-    .burst-btn {
-      flex: 1;
-      background: linear-gradient(135deg, rgba(244, 163, 184, 0.24), rgba(240, 201, 135, 0.18));
-      color: var(--text-main);
-      border: 1px solid rgba(244, 163, 184, 0.45);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
+        .dedication-card {
+            position: relative;
+            z-index: 2;
+            max-width: 560px;
+            width: 100%;
+            padding: clamp(2.2rem, 6vw, 3.5rem) clamp(1.6rem, 5vw, 3rem);
+            border-radius: 26px;
+            background: linear-gradient(165deg, rgba(230, 194, 139, 0.08) 0%, rgba(20, 8, 16, 0.84) 100%);
+            border: 1px solid rgba(230, 194, 139, 0.3);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(230, 194, 139, 0.16);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
 
-    .burst-count {
-      font-size: 12px;
-      color: var(--accent-gold);
-      white-space: nowrap;
-    }
+        .dedication-kicker {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 400;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: rgba(230, 194, 139, 0.88);
+            margin-bottom: 0.85rem;
+        }
 
-    .nav-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 12px;
-    }
+        .dedication-title {
+            font-family: 'Bad Script', cursive;
+            font-size: clamp(2.65rem, 10vw, 4.35rem);
+            font-weight: 400;
+            color: #f7ece8;
+            line-height: 1.25;
+            letter-spacing: 0.03em;
+            text-shadow: 0 0 32px rgba(230, 194, 139, 0.35);
+        }
 
-    .nav-link {
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 7px;
-      padding: 7px 11px;
-      font-family: inherit;
-      font-size: 11px;
-      cursor: pointer;
-    }
+        .dedication-divider {
+            width: 76px;
+            height: 1px;
+            margin: 1.25rem auto 1.15rem;
+            background: linear-gradient(90deg, transparent, rgba(230, 194, 139, 0.82), transparent);
+        }
 
-    .nav-link:hover {
-      color: var(--text-main);
-      border-color: var(--accent-rose);
-    }
+        .dedication-subtitle {
+            max-width: 440px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            font-size: clamp(0.92rem, 2.8vw, 1.06rem);
+            line-height: 1.8;
+            color: rgba(247, 236, 232, 0.92);
+        }
 
-    .floating-heart {
-      position: fixed;
-      pointer-events: none;
-      z-index: 90;
-      font-size: 18px;
-      color: var(--accent-rose);
-      animation: floatUp 1.15s ease-out forwards;
-    }
+        .dedication-quote {
+            margin-top: 1.15rem;
+            max-width: 430px;
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: clamp(1.12rem, 3.3vw, 1.36rem);
+            line-height: 1.65;
+            color: rgba(230, 194, 139, 0.94);
+        }
 
-    @keyframes floatUp {
-      0% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
-      100% { transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 95px)) scale(1.35); opacity: 0; }
-    }
+        .dedication-sign {
+            margin-top: 1.1rem;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(230, 194, 139, 0.72);
+        }
 
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      z-index: 120;
-      background: rgba(24, 11, 18, 0.94);
-      border: 1px solid var(--accent-gold);
-      color: var(--text-main);
-      padding: 9px 16px;
-      border-radius: 8px;
-      font-size: 12px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease, transform 0.22s ease;
-    }
+        .dedication-actions {
+            margin-top: 1.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.85rem;
+            width: 100%;
+        }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  </style>
+        .send-heart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.78rem 1.45rem;
+            border-radius: 999px;
+            border: 1px solid rgba(230, 194, 139, 0.65);
+            background: rgba(122, 16, 45, 0.42);
+            color: #f7ece8;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.25s ease, border-color 0.25s ease;
+        }
+
+        .send-heart-btn:hover,
+        .send-heart-btn:focus-visible {
+            background: rgba(155, 22, 59, 0.58);
+            border-color: rgba(242, 214, 168, 0.95);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .heart-counter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.5rem;
+            height: 1.5rem;
+            padding: 0 0.4rem;
+            border-radius: 999px;
+            background: rgba(230, 194, 139, 0.22);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: #f7ece8;
+        }
+
+        #replay-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.78rem 1.35rem;
+            border-radius: 999px;
+            border: 1px solid rgba(230, 194, 139, 0.28);
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(247, 236, 232, 0.88);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            cursor: pointer;
+            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+        }
+
+        #replay-all-btn:hover,
+        #replay-all-btn:focus-visible {
+            background: rgba(230, 194, 139, 0.14);
+            border-color: rgba(230, 194, 139, 0.55);
+            color: #f7ece8;
+            outline: none;
+        }
+        /* Screen 3: Compact Terminal Dedication */
+        #screen-dedication {
+            z-index: 10;
+            background:
+                radial-gradient(circle at 50% 24%, rgba(212, 140, 158, 0.2) 0%, rgba(42, 17, 29, 0.72) 50%, rgba(8, 5, 10, 0.99) 100%),
+                #08050a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+        }
+
+        #dedication-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .dedication-glow {
+            position: absolute;
+            width: min(82vw, 380px);
+            height: min(82vw, 380px);
+            background: radial-gradient(circle, rgba(232, 201, 155, 0.18) 0%, rgba(139, 30, 56, 0.14) 52%, rgba(232, 201, 155, 0) 74%);
+            pointer-events: none;
+            z-index: 1;
+            animation: haloPulse 5s ease-in-out infinite;
+        }
+
+        @keyframes haloPulse {
+            0%, 100% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.04); opacity: 0.95; }
+        }
+
+        .dedication-card {
+            position: relative;
+            z-index: 2;
+            width: min(300px, 92vw);
+            max-width: 300px;
+            padding: 14px 15px;
+            border-radius: 16px;
+            background: linear-gradient(165deg, rgba(232, 194, 139, 0.09) 0%, rgba(22, 10, 18, 0.92) 100%);
+            border: 1px solid rgba(232, 194, 139, 0.34);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 20px 52px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(212, 140, 158, 0.18);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 9px;
+        }
+
+        .dedication-kicker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            font-weight: 500;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(232, 201, 155, 0.88);
+        }
+
+        .dedication-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.12rem;
+            font-weight: 600;
+            color: #f9eff2;
+            line-height: 1.25;
+            letter-spacing: 0.02em;
+        }
+
+        .dedication-divider {
+            width: 52px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(232, 194, 139, 0.82), transparent);
+        }
+
+        .dedication-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 400;
+            font-size: 0.7rem;
+            line-height: 1.45;
+            color: rgba(249, 239, 242, 0.9);
+        }
+
+        .dedication-quote {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            line-height: 1.42;
+            color: rgba(232, 201, 155, 0.92);
+        }
+
+        .dedication-sign {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.62rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(212, 140, 158, 0.85);
+        }
+
+        /* Screen 3: Compact Warm Words Randomizer Box */
+        .warm-randomizer {
+            width: 100%;
+            padding: 9px 10px;
+            border-radius: 12px;
+            background: rgba(12, 5, 10, 0.76);
+            border: 1px solid rgba(232, 201, 155, 0.28);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            text-align: left;
+        }
+
+        .warm-randomizer-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.6rem;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: rgba(232, 201, 155, 0.85);
+        }
+
+        .warm-randomizer-text {
+            min-height: 2.9em;
+            display: flex;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            line-height: 1.42;
+            color: #f9eff2;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .warm-randomizer-text.is-fading {
+            opacity: 0;
+            transform: translateY(4px);
+        }
+
+        .warm-randomizer-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+        }
+
+        .warm-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 5px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(232, 194, 139, 0.45);
+            background: rgba(139, 30, 56, 0.36);
+            color: #f9eff2;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.64rem;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+        }
+
+        .warm-btn:hover,
+        .warm-btn:focus-visible {
+            background: rgba(168, 40, 72, 0.56);
+            border-color: rgba(232, 201, 155, 0.88);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .warm-btn--ghost {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(212, 140, 158, 0.34);
+            color: rgba(249, 239, 242, 0.9);
+        }
+
+        .warm-btn--ghost:hover,
+        .warm-btn--ghost:focus-visible {
+            background: rgba(232, 201, 155, 0.15);
+            border-color: rgba(232, 201, 155, 0.65);
+        }
+
+        /* Screen 3: Compact Milestone Toast */
+        .milestone-toast {
+            position: fixed;
+            bottom: 0.85rem;
+            left: 50%;
+            transform: translate(-50%, 12px);
+            z-index: 70;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(28, 11, 20, 0.95);
+            border: 1px solid rgba(232, 201, 155, 0.65);
+            color: #f9eff2;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.03em;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            white-space: nowrap;
+            max-width: calc(100vw - 1.5rem);
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .milestone-toast.is-visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .dedication-actions {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .send-heart-btn {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(232, 201, 155, 0.68);
+            background: rgba(139, 30, 56, 0.45);
+            color: #f9eff2;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .send-heart-btn:hover,
+        .send-heart-btn:focus-visible {
+            background: rgba(168, 40, 72, 0.62);
+            border-color: rgba(232, 201, 155, 0.95);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .heart-counter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.35rem;
+            height: 1.35rem;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: rgba(232, 201, 155, 0.24);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            color: #f9eff2;
+            transition: transform 0.18s ease;
+        }
+
+        .heart-counter.is-bump {
+            transform: scale(1.24);
+        }
+
+        .dedication-nav-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .dedication-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(212, 140, 158, 0.36);
+            background: rgba(26, 12, 20, 0.6);
+            color: rgba(249, 239, 242, 0.9);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .dedication-nav-btn:hover,
+        .dedication-nav-btn:focus-visible {
+            background: rgba(232, 201, 155, 0.16);
+            border-color: rgba(232, 201, 155, 0.62);
+            color: #f9eff2;
+            outline: none;
+        }
+
+        .burst-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: burstFly 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes burstFly {
+            0% {
+                transform: translate(0, 0) scale(0.5) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(var(--rot));
+                opacity: 0;
+            }
+        }
+    </style>
 </head>
 <body>
-  <nav class="preview-bar" aria-label="Переключение экранов">
-    <button class="preview-btn active" data-screen="intro">1 · Старт</button>
-    <button class="preview-btn" data-screen="heart">2 · Сердце</button>
-    <button class="preview-btn" data-screen="dedication">3 · Открытка</button>
-  </nav>
 
-  <!-- Screen 1 -->
-  <section id="screen-intro" class="screen active">
-    <canvas id="intro-stars"></canvas>
-    <div class="intro-content">
-      <div id="line-1" class="type-line"></div>
-      <div id="line-2" class="type-line"></div>
-      <div class="intro-actions">
-        <button id="open-secret-btn" class="secret-btn" type="button">
-          <span>&#128274;</span>
-          <span>СЕКРЕТНОЕ СООБЩЕНИЕ</span>
-        </button>
-        <div class="intro-hint">Нажми кнопку или Enter</div>
-      </div>
-    </div>
-  </section>
+    <!-- Screen 1: Terminal Intro -->
+    <section id="screen-intro" class="screen is-active" aria-label="Терминал инициализации">
+        <canvas id="intro-stars-canvas" aria-hidden="true"></canvas>
 
-  <!-- Screen 2 -->
-  <section id="screen-heart" class="screen">
-    <canvas id="heart-canvas"></canvas>
-    <button id="to-dedication-btn" class="heart-next-hint" type="button">
-      Открыть открытку для Ксюши →
-    </button>
-  </section>
+        <div class="terminal-card">
+            <div class="terminal-header">
+                <div class="window-dots" aria-hidden="true">
+                    <span class="window-dot dot-red"></span>
+                    <span class="window-dot dot-yellow"></span>
+                    <span class="window-dot dot-green"></span>
+                </div>
+                <span class="terminal-title">heart.PROTOCOL_v2.0</span>
+            </div>
+            <div class="terminal-body">
+                <div id="line-1" class="terminal-line line-system"></div>
+                <div id="line-2" class="terminal-line line-status"></div>
+                <div id="line-3" class="terminal-line line-msg"></div>
 
-  <!-- Screen 3 -->
-  <section id="screen-dedication" class="screen">
-    <article class="postcard">
-      <div class="postcard-meta">
-        <span>ДЛЯ КСЮШИ</span>
-        <span>OPENED // 03</span>
-      </div>
-      <h1 class="postcard-title">Тёплая открытка</h1>
-      <div class="warm-card">
-        <p id="warm-text" class="warm-text"></p>
-        <div id="warm-counter" class="warm-counter">#01 / 20</div>
-      </div>
-      <div class="btn-row">
-        <button id="next-warm-btn" class="action-btn" type="button">Ещё одно тёплое слово ↻</button>
-        <button id="copy-warm-btn" class="action-btn" type="button">Копировать</button>
-      </div>
-      <div class="burst-row">
-        <button id="burst-btn" class="burst-btn" type="button">Отправить сердечко</button>
-        <span id="burst-count" class="burst-count">0 отправлено</span>
-      </div>
-      <div class="nav-row">
-        <button class="nav-link" data-go="heart" type="button">← Сердце</button>
-        <button class="nav-link" data-go="intro" type="button">← Старт</button>
-      </div>
-    </article>
-  </section>
+                <div class="action-area">
+                    <button id="enter-btn" class="secret-btn" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Открыть</span>
+                    </button>
+                    <p class="hint-text">Нажмите кнопку или Enter, чтобы открыть</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <!-- Screen 2: Latin-script Heart over Falling Stars -->
+    <section id="screen-heart" class="screen" aria-label="Сердце из признаний">
+        <canvas id="heart-stars-canvas" aria-hidden="true"></canvas>
+        <canvas id="heart-canvas" aria-hidden="true"></canvas>
 
-  <script>
-    const PHRASES_38 = [
-      'Любовь', 'Love', 'Amour', 'Amor', 'Liebe', '愛', '사랑', 'Amore', 'Aşk', 'Милость',
-      'Тепло', 'Свет', 'Нежность', 'Care', 'Soul', 'Spark', 'Grace', 'Hope', 'Joy', 'Peace',
-      'Cœur', 'Corazón', 'Cuore', 'Herz', '心', '마음', 'Счастье', 'Доверие', 'Уют', 'Мечта',
-      'Harmonia', 'Saudade', 'Carpe', 'Lumière', 'Stella', 'Aura', 'Vibe', 'Ксюша'
-    ];
+        <div class="heart-controls">
+            <button id="replay-btn" class="heart-btn" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                <span>Повторить</span>
+            </button>
+            <button id="next-page-btn" class="heart-btn" type="button">
+                <span>Далее</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </button>
+        </div>
+    </section>
 
-    const WARM_NOTES = [
-      'Ксюша, рядом с тобой даже самый обычный вечер становится спокойнее и светлее.',
-      'Пусть у тебя всегда будет повод улыбнуться так же искренне, как ты умеешь.',
-      'Ты приносишь в этот мир редкое сочетание мягкости, ума и живого тепла.',
-      'Пусть все планы складываются вовремя, а усталость не задерживается надолго.',
-      'Спасибо за каждую деталь, которую ты замечаешь и делаешь особенной.',
-      'Даже на расстоянии твоё присутствие чувствуется как тихий маяк.',
-      'Пусть в твоём календаре будет больше дней без спешки и с хорошим кофе.',
-      'Твой смех — один из самых надёжных способов перезагрузить пространство.',
-      'Желаю тебе смелости для больших идей и уюта для тихих вечеров.',
-      'Ты умеешь поддержать так, что слова сразу находят нужное место.',
-      'Пусть удача приходит легко, а рядом остаются только свои люди.',
-      'В каждом новом сезоне пусть находится что-то красивое именно для тебя.',
-      'Береги себя — твоя энергия правда очень ценна.',
-      'Пусть даже в пасмурные дни внутри остаётся ровный тёплый свет.',
-      'Ксюша, пусть сбывается то, о чём ты обычно говоришь вполголоса.',
-      'Спасибо за честность, чувство юмора и умение быть собой.',
-      'Пусть дороги будут удобными, а возвращения домой — по-настоящему тёплыми.',
-      'Маленькие победы сегодня — кирпичики для большого спокойствия завтра.',
-      'Ты делаешь мир вокруг заметно добрее просто тем, что ты есть.',
-      'Пусть впереди ждёт ещё много поводов сказать: «Как же здорово».'
-    ];
+    <!-- Screen 3: Editorial Dedication -->
+    <section id="screen-dedication" class="screen" aria-label="Посвящение для Ксюши">
+        <canvas id="dedication-canvas" aria-hidden="true"></canvas>
+        <div class="dedication-glow" aria-hidden="true"></div>
 
-    let screenRunId = 0;
-    let activeScreen = 'intro';
-    let introRaf = null;
-    let heartRaf = null;
-    let heartStartTime = 0;
-    let toastTimer = null;
-    let burstCount = 0;
+        <div class="dedication-card">
+            <span class="dedication-kicker">Ксюше · 03/03</span>
+            <h1 class="dedication-title">Для Ксюши ❤️</h1>
+            <div class="dedication-divider" aria-hidden="true"></div>
+            <p class="dedication-subtitle">Ты — самый тёплый свет в моём мире.</p>
+            <p class="dedication-quote">«Моё сердце всегда выбирает тебя».</p>
+            <span class="dedication-sign">Всегда рядом</span>
 
-    let deck = [];
-    let deckIndex = 0;
-    let currentNote = WARM_NOTES[0];
+            <div class="warm-randomizer" aria-label="Рандомайзер тёплых слов для Ксюши">
+                <div class="warm-randomizer-head">
+                    <span>warm_notes</span>
+                    <span id="warm-counter">#01 / 20</span>
+                </div>
+                <p id="warm-note-text" class="warm-randomizer-text">Ксюша, даже в самый пасмурный день ты умеешь зажечь внутри тихий и надёжный свет.</p>
+                <div class="warm-randomizer-controls">
+                    <button id="next-warm-btn" class="warm-btn" type="button">
+                        <span>Ещё слово</span>
+                    </button>
+                    <button id="copy-warm-btn" class="warm-btn warm-btn--ghost" type="button">
+                        <span id="copy-warm-label">Копировать</span>
+                    </button>
+                </div>
+            </div>
 
-    const toastEl = document.getElementById('toast');
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
-    }
+            <div class="dedication-actions">
+                <button id="send-heart-btn" class="send-heart-btn" type="button">
+                    <span>Послать сердечко ❤️</span>
+                    <span id="heart-counter" class="heart-counter">0</span>
+                </button>
+                <div class="dedication-nav-row">
+                    <button id="back-heart-btn" class="dedication-nav-btn" type="button">
+                        <span>← Сердце</span>
+                    </button>
+                    <button id="replay-all-btn" class="dedication-nav-btn" type="button">
+                        <span>← Старт</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    function shuffleNotes() {
-      const indices = WARM_NOTES.map((_, i) => i);
-      for (let i = indices.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [indices[i], indices[j]] = [indices[j], indices[i]];
-      }
-      if (deck.length && indices[0] === deck[deck.length - 1]) {
-        [indices[0], indices[indices.length - 1]] = [indices[indices.length - 1], indices[0]];
-      }
-      deck = indices;
-      deckIndex = 0;
-    }
+    <div id="milestone-toast" class="milestone-toast" role="status" aria-live="polite"></div>
 
-    function renderWarmNote(instant = false) {
-      const textEl = document.getElementById('warm-text');
-      const counterEl = document.getElementById('warm-counter');
-      const idx = deck[deckIndex];
-      currentNote = WARM_NOTES[idx];
-      const shownNum = String(deckIndex + 1).padStart(2, '0');
-      const totalNum = String(WARM_NOTES.length).padStart(2, '0');
+    <script>
+        (function () {
+            'use strict';
 
-      if (instant) {
-        textEl.textContent = currentNote;
-        counterEl.textContent = `#${shownNum} / ${totalNum}`;
-        return;
-      }
+            // DOM elements
+            const screenIntro = document.getElementById('screen-intro');
+            const screenHeart = document.getElementById('screen-heart');
+            const screenDedication = document.getElementById('screen-dedication');
 
-      textEl.classList.add('fading');
-      setTimeout(() => {
-        textEl.textContent = currentNote;
-        counterEl.textContent = `#${shownNum} / ${totalNum}`;
-        textEl.classList.remove('fading');
-      }, 170);
-    }
+            const line1El = document.getElementById('line-1');
+            const line2El = document.getElementById('line-2');
+            const line3El = document.getElementById('line-3');
+            const enterBtn = document.getElementById('enter-btn');
 
-    function nextWarmNote() {
-      deckIndex += 1;
-      if (deckIndex >= deck.length) {
-        shuffleNotes();
-      }
-      renderWarmNote(false);
-    }
+            const replayBtn = document.getElementById('replay-btn');
+            const nextPageBtn = document.getElementById('next-page-btn');
+            const sendHeartBtn = document.getElementById('send-heart-btn');
+            const backHeartBtn = document.getElementById('back-heart-btn');
+            const replayAllBtn = document.getElementById('replay-all-btn');
+            const heartCounterEl = document.getElementById('heart-counter');
 
-    /* Screen 1: Intro stars & typewriter */
-    const introCanvas = document.getElementById('intro-stars');
-    const introCtx = introCanvas.getContext('2d');
-    const introStars = Array.from({ length: 70 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 0.6 + Math.random() * 1.6,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.008 + Math.random() * 0.02
-    }));
+            const warmNoteTextEl = document.getElementById('warm-note-text');
+            const warmCounterEl = document.getElementById('warm-counter');
+            const nextWarmBtn = document.getElementById('next-warm-btn');
+            const copyWarmBtn = document.getElementById('copy-warm-btn');
+            const copyWarmLabelEl = document.getElementById('copy-warm-label');
+            const milestoneToastEl = document.getElementById('milestone-toast');
 
-    function resizeCanvas(canvas, ctx, w, h) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.floor(w * dpr));
-      canvas.height = Math.max(1, Math.floor(h * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
+            const WARM_NOTES = [
+                'Ксюша, даже в самый пасмурный день ты умеешь зажечь внутри тихий и надёжный свет.',
+                'Мне нравится, как рядом с тобой время перестаёт торопиться и становится уютным.',
+                'Твой смех — самый любимый звук, который хочется сохранять в памяти снова и снова.',
+                'Спасибо за твою доброту, внимательность и за то, что остаёшься собой.',
+                'Пусть у тебя всегда будет повод улыбаться так же искренне, как сегодня.',
+                'Ты умеешь делать обычные моменты особенными — просто тем, что ты есть.',
+                'С тобой даже тишина звучит тепло и спокойно.',
+                'Пусть каждый твой шаг ведёт к мечтам, которые давно ждут своего часа.',
+                'Ксюша, ты — редкое сочетание нежности, силы и настоящего очарования.',
+                'Если бы нужно было выбрать один талисман на удачу, я бы выбрал твоё имя.',
+                'Пусть усталость обходит тебя стороной, а вдохновение заходит в гости почаще.',
+                'В твоих глазах столько жизни, что их хватит на целый город.',
+                'Ты заслуживаешь самых красивых новостей, тёплых встреч и бережных людей.',
+                'Спасибо за каждый разговор, за каждую шутку и за тёплый отклик.',
+                'Пусть этот день принесёт тебе хотя бы одно маленькое чудо.',
+                'Ты делаешь мир мягче — и это бесценно.',
+                'Желаю тебе лёгких дорог, уютных вечеров и уверенности в каждом решении.',
+                'Ксюша, твоя забота чувствуется даже на расстоянии.',
+                'Пусть всё задуманное складывается красиво, вовремя и с радостью.',
+                'Я очень рад, что в этой жизни есть ты.'
+            ];
 
-    function startIntroAnimation(runId) {
-      cancelAnimationFrame(introRaf);
-      const line1 = document.getElementById('line-1');
-      const line2 = document.getElementById('line-2');
-      const text1 = '> initializing note for Ксюша...';
-      const text2 = '> ready to decrypt.';
+            let warmDeck = [];
+            let warmPointer = 0;
+            let warmShownCount = 1;
+            let warmFadeTimerId = null;
+            let copyFeedbackTimerId = null;
+            let toastTimerId = null;
 
-      line1.innerHTML = '<span class="type-cursor"></span>';
-      line2.textContent = '';
+            function shuffleWarmDeck(excludeText) {
+                const copy = WARM_NOTES.slice();
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = copy[i];
+                    copy[i] = copy[j];
+                    copy[j] = tmp;
+                }
+                if (excludeText && copy.length > 1 && copy[0] === excludeText) {
+                    const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
+                    const tmp = copy[0];
+                    copy[0] = copy[swapIdx];
+                    copy[swapIdx] = tmp;
+                }
+                warmDeck = copy;
+                warmPointer = 0;
+            }
 
-      let i = 0;
-      let j = 0;
-      let lastType = 0;
+            function formatWarmCounter(num) {
+                const total = String(WARM_NOTES.length).padStart(2, '0');
+                const current = String(((num - 1) % WARM_NOTES.length) + 1).padStart(2, '0');
+                return `#${current} / ${total}`;
+            }
 
-      function tick(now) {
-        if (runId !== screenRunId || activeScreen !== 'intro') return;
-        const rect = introCanvas.getBoundingClientRect();
-        resizeCanvas(introCanvas, introCtx, rect.width, rect.height);
-        introCtx.clearRect(0, 0, rect.width, rect.height);
+            function showMilestoneToast(message) {
+                if (!milestoneToastEl) return;
+                milestoneToastEl.textContent = message;
+                milestoneToastEl.classList.add('is-visible');
+                if (toastTimerId) clearTimeout(toastTimerId);
+                toastTimerId = setTimeout(() => {
+                    milestoneToastEl.classList.remove('is-visible');
+                    toastTimerId = null;
+                }, 2600);
+            }
 
-        for (const s of introStars) {
-          s.phase += s.speed;
-          const alpha = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(s.phase));
-          introCtx.fillStyle = `rgba(246, 237, 242, ${alpha.toFixed(3)})`;
-          introCtx.beginPath();
-          introCtx.arc(s.x * rect.width, s.y * rect.height, s.r, 0, Math.PI * 2);
-          introCtx.fill();
-        }
+            function pickNextWarmNote() {
+                if (!warmNoteTextEl || !warmCounterEl) return;
+                const currentText = warmNoteTextEl.textContent || '';
+                if (!warmDeck.length || warmPointer >= warmDeck.length) {
+                    shuffleWarmDeck(currentText);
+                }
+                const nextNote = warmDeck[warmPointer++];
+                warmShownCount += 1;
 
-        if (now - lastType > 45) {
-          lastType = now;
-          if (i <= text1.length) {
-            line1.innerHTML = text1.slice(0, i) + '<span class="type-cursor"></span>';
-            i += 1;
-          } else if (j <= text2.length) {
-            line1.textContent = text1;
-            line2.innerHTML = text2.slice(0, j) + '<span class="type-cursor"></span>';
-            j += 1;
-          }
-        }
+                if (warmFadeTimerId) clearTimeout(warmFadeTimerId);
+                warmNoteTextEl.classList.add('is-fading');
+                warmFadeTimerId = setTimeout(() => {
+                    warmNoteTextEl.textContent = nextNote;
+                    warmCounterEl.textContent = formatWarmCounter(warmShownCount);
+                    warmNoteTextEl.classList.remove('is-fading');
+                    warmFadeTimerId = null;
+                }, 170);
+            }
 
-        introRaf = requestAnimationFrame(tick);
-      }
+            function copyCurrentWarmNote() {
+                if (!warmNoteTextEl) return;
+                const text = warmNoteTextEl.textContent || '';
+                let copied = false;
 
-      introRaf = requestAnimationFrame(tick);
-    }
+                try {
+                    const helper = document.createElement('textarea');
+                    helper.value = text;
+                    helper.setAttribute('readonly', '');
+                    helper.style.position = 'fixed';
+                    helper.style.opacity = '0';
+                    document.body.appendChild(helper);
+                    helper.select();
+                    copied = document.execCommand('copy');
+                    helper.remove();
+                } catch (_) {
+                    copied = false;
+                }
 
-    /* Screen 2: Pure flat #000000 typographic heart */
-    const heartCanvas = document.getElementById('heart-canvas');
-    const heartCtx = heartCanvas.getContext('2d');
+                if (copied) {
+                    if (copyWarmLabelEl) copyWarmLabelEl.textContent = 'Скопировано ✓';
+                    showMilestoneToast('Тёплое слово скопировано для Ксюши');
+                } else {
+                    if (copyWarmLabelEl) copyWarmLabelEl.textContent = 'Готово';
+                    showMilestoneToast('Не удалось скопировать автоматически');
+                }
 
-    function traceHeartPath(ctx, cx, cy, scale) {
-      ctx.beginPath();
-      const steps = 140;
-      for (let i = 0; i <= steps; i++) {
-        const t = (i / steps) * Math.PI * 2;
-        const x = 16 * Math.pow(Math.sin(t), 3);
-        const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-        const px = cx + x * scale;
-        const py = cy + y * scale;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-    }
+                if (copyFeedbackTimerId) clearTimeout(copyFeedbackTimerId);
+                copyFeedbackTimerId = setTimeout(() => {
+                    if (copyWarmLabelEl) copyWarmLabelEl.textContent = 'Копировать';
+                    copyFeedbackTimerId = null;
+                }, 1800);
+            }
 
-    function startHeartAnimation(runId) {
-      cancelAnimationFrame(heartRaf);
-      heartStartTime = performance.now();
+            shuffleWarmDeck(warmNoteTextEl ? warmNoteTextEl.textContent : '');
+            if (warmCounterEl) warmCounterEl.textContent = formatWarmCounter(warmShownCount);
 
-      function render(now) {
-        if (runId !== screenRunId || activeScreen !== 'heart') return;
-        const rect = heartCanvas.getBoundingClientRect();
-        const w = Math.max(1, rect.width);
-        const h = Math.max(1, rect.height);
-        resizeCanvas(heartCanvas, heartCtx, w, h);
+            const introCanvas = document.getElementById('intro-stars-canvas');
+            const introCtx = introCanvas ? introCanvas.getContext('2d') : null;
 
-        // Pure flat #000000 background, zero stars, zero glow
-        heartCtx.fillStyle = '#000000';
-        heartCtx.fillRect(0, 0, w, h);
-        heartCtx.shadowBlur = 0;
+            const heartStarsCanvas = document.getElementById('heart-stars-canvas');
+            const heartStarsCtx = heartStarsCanvas ? heartStarsCanvas.getContext('2d') : null;
 
-        const cx = w * 0.5;
-        const cy = h * 0.52;
-        const scale = Math.min(w / 38, h / 35);
+            const heartCanvas = document.getElementById('heart-canvas');
+            const heartCtx = heartCanvas ? heartCanvas.getContext('2d') : null;
 
-        // Solid #000000 mask at 1.04 outer margin
-        heartCtx.save();
-        traceHeartPath(heartCtx, cx, cy, scale * 1.04);
-        heartCtx.fillStyle = '#000000';
-        heartCtx.fill();
-        heartCtx.restore();
+            const dedicationCanvas = document.getElementById('dedication-canvas');
+            const dedicationCtx = dedicationCanvas ? dedicationCanvas.getContext('2d') : null;
 
-        const elapsed = (now - heartStartTime) / 1000;
-        const revealProgress = Math.min(1, elapsed / 1.4);
+            // Rich burgundy, maroon, and wine palette for heart phrases
+            // Rich burgundy/wine palette strictly for heart phrases
+            const palette = [
+                { color: '#6e1429', glow: 'rgba(110, 20, 41, 0.82)' },
+                { color: '#8b1e38', glow: 'rgba(139, 30, 56, 0.84)' },
+                { color: '#a82848', glow: 'rgba(168, 40, 72, 0.86)' },
+                { color: '#c43b5d', glow: 'rgba(196, 59, 93, 0.86)' },
+                { color: '#d95b78', glow: 'rgba(217, 91, 120, 0.88)' }
+            ];
 
-        heartCtx.save();
-        traceHeartPath(heartCtx, cx, cy, scale);
-        heartCtx.clip();
+            // Latin-script love phrases only (no Cyrillic, CJK, Arabic, or other non-Latin scripts)
+            const phraseList = [
+                "I love you", "Je t'aime", "Te amo", "Te quiero", "Ti amo",
+                "Ich liebe dich", "Eu te amo", "Kocham cię", "Miluji tě", "Ľúbim ťa",
+                "Volim te", "Ljubim te", "Ik hou van jou", "Jag älskar dig", "Jeg elsker deg",
+                "Rakastan sinua", "Ég elska tig", "Ma armastan sind", "Es mīlu tevi", "Aš tave myliu",
+                "Szeretlek", "Te iubesc", "Të dua", "Seni seviyorum", "Mən səni sevirəm",
+                "Men seni sevaman", "Men seni söýýärin", "Anh yêu em", "Aku cinta kamu", "Saya cinta padamu",
+                "Saya cinta awak", "Mahal kita", "Aku tresna marang kowe", "Abdi bogoh ka anjeun", "Nakupenda",
+                "Ngiyakuthanda", "Ndiyakuthanda", "Ndinokuda", "Mo nifẹ rẹ", "A hụrụ m gị n'anya",
+                "Ina son ki", "Waan ku jeclahay", "Tá grá agam duit", "Go raibh maith agat", "Rwy'n dy garu di",
+                "Tha gaol agam ort", "Ek het jou lief", "Maite zaitut", "T'estimo", "Quérote",
+                "Inħobbok", "Ech hunn dech gär", "Mi amas vin", "Aloha wau iā ʻoe", "Aroha nui",
+                "Kei te aroha ahau ki a koe", "Ou te alofa ia te oe", "Ua here vau ia oe", "Ngā mihi", "Ksiusha mon amour"
+            ];
 
-        const rows = 24;
-        const rowH = (scale * 34) / rows;
-        const topY = cy - scale * 16.5;
+            // State & cancellation tokens
+            let activeScreen = 'intro';
+            let introRunId = 0;
+            let introTimerId = null;
+            let sentHeartsCount = 0;
 
-        for (let r = 0; r < rows; r++) {
-          const y = topY + r * rowH;
-          const normY = r / rows;
-          if (normY > revealProgress + 0.12) continue;
+            let introStarsRaf = null;
+            let heartStarsRaf = null;
+            let heartRaf = null;
+            let dedicationRaf = null;
 
-          const phase = r % 4;
-          const fontSize = phase === 0 ? 15 : phase === 1 ? 12 : phase === 2 ? 10 : 13;
-          heartCtx.font = `${phase === 0 ? 700 : 500} ${fontSize}px "JetBrains Mono", monospace`;
-          heartCtx.textBaseline = 'middle';
+            let introW = 0, introH = 0;
+            let heartStarsW = 0, heartStarsH = 0;
+            let heartW = 0, heartH = 0;
+            let dedW = 0, dedH = 0;
 
-          const isHighlight = phase === 0 || (r + Math.floor(elapsed * 2)) % 9 === 0;
-          heartCtx.fillStyle = isHighlight ? '#f4a3b8' : '#e8d8e1';
+            let introStars = [];
+            let introShootingStar = null;
+            let nextIntroShootAt = 0;
 
-          const drift = ((elapsed * (18 + phase * 6)) * (r % 2 === 0 ? 1 : -1)) % 260;
-          let x = cx - scale * 22 - Math.abs(drift);
-          let pIdx = (r * 5) % PHRASES_38.length;
+            let heartStaticStars = [];
+            let heartFallingStars = [];
+            let heartItems = [];
+            let heartGeometry = null;
+            let heartStartTime = 0;
 
-          while (x < cx + scale * 22) {
-            const word = PHRASES_38[pIdx % PHRASES_38.length] + '   ';
-            heartCtx.fillText(word, x, y);
-            x += heartCtx.measureText(word).width;
-            pIdx += 1;
-          }
-        }
+            let dedStars = [];
+            let dedHearts = [];
 
-        heartCtx.restore();
-        heartRaf = requestAnimationFrame(render);
-      }
+            function sleep(ms, runId) {
+                return new Promise((resolve) => {
+                    if (introTimerId) clearTimeout(introTimerId);
+                    introTimerId = setTimeout(() => {
+                        introTimerId = null;
+                        resolve(runId === introRunId && activeScreen === 'intro');
+                    }, ms);
+                });
+            }
 
-      heartRaf = requestAnimationFrame(render);
-    }
+            function fitCanvas(canvas, ctx, prevW, prevH) {
+                if (!canvas || !ctx) return { width: 1, height: 1, scaleX: 1, scaleY: 1 };
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 360);
+                const height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 640);
 
-    function setActiveScreen(name) {
-      activeScreen = name;
-      screenRunId += 1;
-      const runId = screenRunId;
+                canvas.width = Math.max(1, Math.floor(width * dpr));
+                canvas.height = Math.max(1, Math.floor(height * dpr));
+                canvas.style.width = width + 'px';
+                canvas.style.height = height + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      cancelAnimationFrame(introRaf);
-      cancelAnimationFrame(heartRaf);
+                return {
+                    width,
+                    height,
+                    scaleX: prevW > 0 ? width / prevW : 1,
+                    scaleY: prevH > 0 ? height / prevH : 1
+                };
+            }
 
-      document.querySelectorAll('.screen').forEach((el) => {
-        el.classList.toggle('active', el.id === `screen-${name}`);
-      });
+            function cancelLoop(rafId) {
+                if (rafId) cancelAnimationFrame(rafId);
+                return null;
+            }
 
-      document.querySelectorAll('.preview-btn').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.screen === name);
-      });
+            // --- Screen 1: Intro Stars & Typewriter ---
+            function resizeIntroCanvas() {
+                const res = fitCanvas(introCanvas, introCtx, introW, introH);
+                const { width, height, scaleX, scaleY } = res;
+                introW = width;
+                introH = height;
 
-      if (name === 'intro') startIntroAnimation(runId);
-      if (name === 'heart') startHeartAnimation(runId);
-    }
+                if (introStars.length && (scaleX !== 1 || scaleY !== 1)) {
+                    for (let i = 0; i < introStars.length; i++) {
+                        introStars[i].x *= scaleX;
+                        introStars[i].y *= scaleY;
+                    }
+                }
+            }
 
-    /* Events */
-    document.querySelectorAll('.preview-btn').forEach((btn) => {
-      btn.addEventListener('click', () => setActiveScreen(btn.dataset.screen));
-    });
+            function initIntroStars() {
+                resizeIntroCanvas();
+                const count = Math.min(150, Math.max(70, Math.floor((introW * introH) / 9500)));
+                introStars = [];
+                for (let i = 0; i < count; i++) {
+                    const depth = 0.25 + Math.random() * 0.75;
+                    introStars.push({
+                        x: Math.random() * introW,
+                        y: Math.random() * introH,
+                        radius: (0.7 + Math.random() * 1.5) * depth,
+                        baseAlpha: 0.25 + depth * 0.55,
+                        twinkleSpeed: 0.0012 + Math.random() * 0.0024,
+                        twinklePhase: Math.random() * Math.PI * 2,
+                        driftX: (Math.random() - 0.5) * 0.08 * depth,
+                        driftY: (0.04 + Math.random() * 0.11) * depth
+                    });
+                }
+                introShootingStar = null;
+                nextIntroShootAt = performance.now() + 1400 + Math.random() * 2000;
+            }
 
-    document.querySelectorAll('[data-go]').forEach((btn) => {
-      btn.addEventListener('click', () => setActiveScreen(btn.dataset.go));
-    });
+            function renderIntroStars(timestamp) {
+                if (activeScreen !== 'intro') {
+                    introStarsRaf = null;
+                    return;
+                }
+                if (!introCtx) return;
+                if (introW <= 1 || introH <= 1) resizeIntroCanvas();
 
-    document.getElementById('open-secret-btn').addEventListener('click', () => setActiveScreen('heart'));
-    document.getElementById('to-dedication-btn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      setActiveScreen('dedication');
-    });
+                introCtx.clearRect(0, 0, introW, introH);
 
-    heartCanvas.addEventListener('click', () => setActiveScreen('dedication'));
+                for (let i = 0; i < introStars.length; i++) {
+                    const s = introStars[i];
+                    s.x += s.driftX;
+                    s.y += s.driftY;
+                    if (s.x < -10) s.x = introW + 10;
+                    if (s.x > introW + 10) s.x = -10;
+                    if (s.y > introH + 10) {
+                        s.y = -10;
+                        s.x = Math.random() * introW;
+                    }
+                    const twinkle = 0.55 + 0.45 * Math.sin(timestamp * s.twinkleSpeed + s.twinklePhase);
+                    const alpha = Math.min(1, s.baseAlpha * twinkle);
+                    introCtx.beginPath();
+                    introCtx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                    introCtx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
+                    introCtx.fill();
+                }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && activeScreen === 'intro') {
-        setActiveScreen('heart');
-      }
-    });
+                if (!introShootingStar && timestamp >= nextIntroShootAt) {
+                    const angle = Math.PI * (0.18 + Math.random() * 0.14);
+                    const speed = 5.5 + Math.random() * 3.0;
+                    introShootingStar = {
+                        x: introW * (0.15 + Math.random() * 0.65),
+                        y: introH * (0.05 + Math.random() * 0.3),
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        life: 0,
+                        maxLife: 40
+                    };
+                    nextIntroShootAt = timestamp + 5200 + Math.random() * 6200;
+                }
 
-    document.getElementById('next-warm-btn').addEventListener('click', nextWarmNote);
+                if (introShootingStar) {
+                    const st = introShootingStar;
+                    st.x += st.vx;
+                    st.y += st.vy;
+                    st.life++;
+                    const progress = st.life / st.maxLife;
+                    const alpha = Math.sin(progress * Math.PI) * 0.72;
+                    const tailX = st.x - st.vx * 9;
+                    const tailY = st.y - st.vy * 9;
 
-    document.getElementById('copy-warm-btn').addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(currentNote);
-        showToast('Скопировано для Ксюши');
-      } catch {
-        showToast('Не удалось скопировать');
-      }
-    });
+                    const grad = introCtx.createLinearGradient(tailX, tailY, st.x, st.y);
+                    grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                    grad.addColorStop(1, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+                    introCtx.beginPath();
+                    introCtx.moveTo(tailX, tailY);
+                    introCtx.lineTo(st.x, st.y);
+                    introCtx.strokeStyle = grad;
+                    introCtx.lineWidth = 1.4;
+                    introCtx.stroke();
 
-    const burstBtn = document.getElementById('burst-btn');
-    const burstCountEl = document.getElementById('burst-count');
+                    if (st.life >= st.maxLife) introShootingStar = null;
+                }
 
-    burstBtn.addEventListener('click', (e) => {
-      burstCount += 1;
-      burstCountEl.textContent = `${burstCount} отправлено`;
+                introStarsRaf = requestAnimationFrame(renderIntroStars);
+            }
 
-      const rect = burstBtn.getBoundingClientRect();
-      const baseX = e.clientX || rect.left + rect.width / 2;
-      const baseY = e.clientY || rect.top + rect.height / 2;
+            async function typeLine(el, text, charDelay, runId) {
+                if (!el || runId !== introRunId || activeScreen !== 'intro') return false;
+                const cursor = document.createElement('span');
+                cursor.className = 'cursor';
+                el.textContent = '';
+                el.appendChild(cursor);
 
-      for (let i = 0; i < 6; i++) {
-        const heart = document.createElement('span');
-        heart.className = 'floating-heart';
-        heart.textContent = i % 2 === 0 ? '♥' : '♡';
-        heart.style.left = `${baseX}px`;
-        heart.style.top = `${baseY}px`;
-        heart.style.setProperty('--dx', `${(Math.random() - 0.5) * 110}px`);
-        document.body.appendChild(heart);
-        setTimeout(() => heart.remove(), 1200);
-      }
+                for (let i = 0; i < text.length; i++) {
+                    if (runId !== introRunId || activeScreen !== 'intro') {
+                        cursor.remove();
+                        return false;
+                    }
+                    cursor.insertAdjacentText('beforebegin', text[i]);
+                    const ok = await sleep(charDelay + Math.random() * 16, runId);
+                    if (!ok) {
+                        cursor.remove();
+                        return false;
+                    }
+                }
 
-      if (burstCount % 5 === 0) {
-        showToast(`Рубеж: ${burstCount} сердечек для Ксюши`);
-      }
-    });
+                await sleep(200, runId);
+                if (cursor.parentNode) cursor.remove();
+                return runId === introRunId && activeScreen === 'intro';
+            }
 
-    shuffleNotes();
-    renderWarmNote(true);
-    setActiveScreen('intro');
-  </script>
+            async function startIntroSequence() {
+                const runId = ++introRunId;
+                line1El.textContent = '';
+                line2El.textContent = '';
+                line3El.textContent = '';
+
+                try {
+                    const ok1 = await sleep(180, runId);
+                    if (!ok1) return;
+                    const ok2 = await typeLine(line1El, '> Инициализация системы...', 30, runId);
+                    if (!ok2) return;
+                    const ok3 = await typeLine(line2El, '> Статус: Доступ разрешён', 32, runId);
+                    if (!ok3) return;
+                    await typeLine(line3El, '> Специальное сообщение для Ксюши...', 28, runId);
+                } finally {
+                    if (runId === introRunId && introTimerId) {
+                        clearTimeout(introTimerId);
+                        introTimerId = null;
+                    }
+                }
+            }
+
+            // --- Screen 2: Falling Stars & Latin-only Phrase Heart ---
+            function resizeHeartStarsCanvas() {
+                const res = fitCanvas(heartStarsCanvas, heartStarsCtx, heartStarsW, heartStarsH);
+                const { width, height, scaleX, scaleY } = res;
+                heartStarsW = width;
+                heartStarsH = height;
+
+                if (heartStaticStars.length && (scaleX !== 1 || scaleY !== 1)) {
+                    for (let i = 0; i < heartStaticStars.length; i++) {
+                        heartStaticStars[i].x *= scaleX;
+                        heartStaticStars[i].y *= scaleY;
+                    }
+                }
+            }
+
+            function createFallingStar(randomStart) {
+                const angle = Math.PI * (0.2 + Math.random() * 0.14);
+                const speed = 3.2 + Math.random() * 4.4;
+                return {
+                    x: randomStart ? Math.random() * heartStarsW : Math.random() * (heartStarsW * 0.95) - heartStarsW * 0.15,
+                    y: randomStart ? Math.random() * heartStarsH : -30 - Math.random() * 140,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    length: 55 + Math.random() * 90,
+                    radius: 1 + Math.random() * 1.35,
+                    alpha: 0.45 + Math.random() * 0.5
+                };
+            }
+
+            function initHeartStars() {
+                resizeHeartStarsCanvas();
+                const staticCount = Math.min(110, Math.max(55, Math.floor((heartStarsW * heartStarsH) / 11000)));
+                heartStaticStars = [];
+                for (let i = 0; i < staticCount; i++) {
+                    heartStaticStars.push({
+                        x: Math.random() * heartStarsW,
+                        y: Math.random() * heartStarsH,
+                        radius: 0.6 + Math.random() * 1.3,
+                        baseAlpha: 0.18 + Math.random() * 0.45,
+                        twinkleSpeed: 0.001 + Math.random() * 0.0022,
+                        twinklePhase: Math.random() * Math.PI * 2
+                    });
+                }
+
+                const fallingCount = heartStarsW < 640 ? 10 : 16;
+                heartFallingStars = [];
+                for (let i = 0; i < fallingCount; i++) {
+                    heartFallingStars.push(createFallingStar(true));
+                }
+            }
+
+            function renderHeartStars(timestamp) {
+                if (activeScreen !== 'heart') {
+                    heartStarsRaf = null;
+                    return;
+                }
+                if (!heartStarsCtx) return;
+                if (heartStarsW <= 1 || heartStarsH <= 1) resizeHeartStarsCanvas();
+
+                heartStarsCtx.clearRect(0, 0, heartStarsW, heartStarsH);
+
+                for (let i = 0; i < heartStaticStars.length; i++) {
+                    const s = heartStaticStars[i];
+                    const twinkle = 0.55 + 0.45 * Math.sin(timestamp * s.twinkleSpeed + s.twinklePhase);
+                    heartStarsCtx.beginPath();
+                    heartStarsCtx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                    heartStarsCtx.fillStyle = `rgba(255, 255, 255, ${(s.baseAlpha * twinkle).toFixed(3)})`;
+                    heartStarsCtx.fill();
+                }
+
+                for (let i = 0; i < heartFallingStars.length; i++) {
+                    const f = heartFallingStars[i];
+                    f.x += f.vx;
+                    f.y += f.vy;
+
+                    const norm = Math.hypot(f.vx, f.vy) || 1;
+                    const tailX = f.x - (f.vx / norm) * f.length;
+                    const tailY = f.y - (f.vy / norm) * f.length;
+
+                    const grad = heartStarsCtx.createLinearGradient(tailX, tailY, f.x, f.y);
+                    grad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+                    grad.addColorStop(0.7, `rgba(255, 240, 246, ${(f.alpha * 0.35).toFixed(3)})`);
+                    grad.addColorStop(1, `rgba(255, 255, 255, ${f.alpha.toFixed(3)})`);
+
+                    heartStarsCtx.beginPath();
+                    heartStarsCtx.moveTo(tailX, tailY);
+                    heartStarsCtx.lineTo(f.x, f.y);
+                    heartStarsCtx.strokeStyle = grad;
+                    heartStarsCtx.lineWidth = f.radius;
+                    heartStarsCtx.lineCap = 'round';
+                    heartStarsCtx.stroke();
+
+                    heartStarsCtx.beginPath();
+                    heartStarsCtx.arc(f.x, f.y, f.radius * 1.15, 0, Math.PI * 2);
+                    heartStarsCtx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, f.alpha + 0.15).toFixed(3)})`;
+                    heartStarsCtx.fill();
+
+                    if (f.x > heartStarsW + 140 || f.y > heartStarsH + 140) {
+                        heartFallingStars[i] = createFallingStar(false);
+                    }
+                }
+
+                heartStarsRaf = requestAnimationFrame(renderHeartStars);
+            }
+
+            function resizeHeartCanvas() {
+                const res = fitCanvas(heartCanvas, heartCtx, heartW, heartH);
+                heartW = res.width;
+                heartH = res.height;
+            }
+
+            function heartPoint(t) {
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                return { x, y };
+            }
+
+            function computeHeartGeometry() {
+                const isMobile = heartW < 640;
+                const maxDim = Math.min(heartW * 0.9, heartH * 0.68);
+                const scale = Math.max(4, maxDim / 33.5);
+                const centerX = Math.round(heartW * 0.5);
+                const centerY = Math.round(heartH * (isMobile ? 0.45 : 0.46));
+
+                const pathPoints = [];
+                const steps = 360;
+                let rawMinX = Infinity, rawMaxX = -Infinity;
+                let rawMinY = Infinity, rawMaxY = -Infinity;
+
+                for (let i = 0; i <= steps; i++) {
+                    const t = (i / steps) * Math.PI * 2;
+                    const pt = heartPoint(t);
+                    const px = centerX + pt.x * scale;
+                    const py = centerY + pt.y * scale;
+                    pathPoints.push({ x: px, y: py });
+                    if (px < rawMinX) rawMinX = px;
+                    if (px > rawMaxX) rawMaxX = px;
+                    if (py < rawMinY) rawMinY = py;
+                    if (py > rawMaxY) rawMaxY = py;
+                }
+
+                const xShift = centerX - (rawMinX + rawMaxX) * 0.5;
+                const yShift = centerY - (rawMinY + rawMaxY) * 0.5;
+                for (let i = 0; i < pathPoints.length; i++) {
+                    pathPoints[i].x += xShift;
+                    pathPoints[i].y += yShift;
+                }
+
+                heartGeometry = {
+                    centerX,
+                    centerY,
+                    scale,
+                    isMobile,
+                    pathPoints,
+                    minX: rawMinX + xShift - scale * 0.4,
+                    maxX: rawMaxX + xShift + scale * 0.4,
+                    minY: rawMinY + yShift,
+                    maxY: rawMaxY + yShift
+                };
+            }
+
+            function traceHeartPath(context) {
+                const pts = heartGeometry.pathPoints;
+                context.beginPath();
+                context.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < pts.length; i++) {
+                    context.lineTo(pts[i].x, pts[i].y);
+                }
+                context.closePath();
+            }
+
+            function buildHeartItems() {
+                heartItems = [];
+                computeHeartGeometry();
+                if (!heartCtx) return;
+
+                const { minX, maxX, minY, maxY, isMobile, centerX } = heartGeometry;
+                const fontSize = isMobile ? 10 : 12.5;
+                const lineHeight = fontSize * 0.94;
+                const thinSpace = '\u2009';
+                const targetWidth = (maxX - minX) + 260;
+
+                heartCtx.font = `500 ${fontSize}px 'Cormorant Garamond', 'JetBrains Mono', serif`;
+                if ('letterSpacing' in heartCtx) heartCtx.letterSpacing = '0px';
+
+                let rowIndex = 0;
+                for (let y = minY - lineHeight; y <= maxY + lineHeight; y += lineHeight) {
+                    let rowText = '';
+                    let colIndex = 0;
+                    while (heartCtx.measureText(rowText).width < targetWidth) {
+                        const phrase = phraseList[(rowIndex * 5 + colIndex * 3 + Math.floor(Math.random() * 3)) % phraseList.length];
+                        rowText += (rowText ? thinSpace : '') + phrase;
+                        colIndex++;
+                    }
+
+                    const isWhite = Math.random() < 0.1;
+                    const swatch = isWhite ? palette[4] : palette[Math.floor(Math.random() * palette.length)];
+                    const rowWidth = heartCtx.measureText(rowText).width;
+
+                    heartItems.push({
+                        text: rowText,
+                        x: centerX - rowWidth * 0.5,
+                        y,
+                        fontSize,
+                        color: swatch.color,
+                        glow: swatch.glow,
+                        appearAt: rowIndex * 165 + Math.random() * 85,
+                        pulsePhase: Math.random() * Math.PI * 2,
+                        pulseSpeed: 1.5 + Math.random() * 1.3,
+                        weight: Math.random() < 0.35 ? '600' : '400'
+                    });
+                    rowIndex++;
+                }
+            }
+
+            function repositionHeartItems() {
+                if (!heartItems.length || !heartCtx) return;
+                computeHeartGeometry();
+                const { minY, maxY, isMobile, centerX } = heartGeometry;
+                const fontSize = isMobile ? 10 : 12.5;
+                const lineHeight = fontSize * 0.94;
+                heartCtx.font = `500 ${fontSize}px 'Cormorant Garamond', 'JetBrains Mono', serif`;
+                if ('letterSpacing' in heartCtx) heartCtx.letterSpacing = '0px';
+
+                const total = heartItems.length;
+                const startY = minY - lineHeight * 0.5;
+                const endY = maxY + lineHeight * 0.5;
+                for (let i = 0; i < total; i++) {
+                    const item = heartItems[i];
+                    const ratio = total > 1 ? i / (total - 1) : 0.5;
+                    item.y = startY + ratio * (endY - startY);
+                    item.fontSize = fontSize;
+                    item.x = centerX - heartCtx.measureText(item.text).width * 0.5;
+                }
+            }
+
+            function renderHeart(timestamp) {
+                if (activeScreen !== 'heart') {
+                    heartRaf = null;
+                    return;
+                }
+                if (!heartCtx) return;
+                if (heartW <= 1 || heartH <= 1) resizeHeartCanvas();
+                if (!heartGeometry) computeHeartGeometry();
+
+                if (!heartStartTime) heartStartTime = timestamp;
+                const elapsed = timestamp - heartStartTime;
+
+                heartCtx.clearRect(0, 0, heartW, heartH);
+
+                // Soft outer ambient burgundy bloom without hard border
+                const haloAlpha = Math.min(0.26, Math.max(0, (elapsed - 400) / 1800));
+                const beat = 1 + 0.025 * Math.sin(elapsed * 0.003);
+                const rad = heartGeometry.scale * 19.5 * beat;
+                const haloGrad = heartCtx.createRadialGradient(
+                    heartGeometry.centerX, heartGeometry.centerY, heartGeometry.scale * 10.5,
+                    heartGeometry.centerX, heartGeometry.centerY, rad
+                );
+                haloGrad.addColorStop(0, `rgba(139, 30, 56, ${haloAlpha * 0.34})`);
+                haloGrad.addColorStop(0.7, `rgba(110, 20, 41, ${haloAlpha * 0.14})`);
+                haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                heartCtx.fillStyle = haloGrad;
+                heartCtx.beginPath();
+                heartCtx.arc(heartGeometry.centerX, heartGeometry.centerY, rad, 0, Math.PI * 2);
+                heartCtx.fill();
+
+                // Clipped heart strictly formed out of glowing words (no opaque box fill, no hard contour)
+                heartCtx.save();
+                traceHeartPath(heartCtx);
+                heartCtx.clip();
+
+                heartCtx.textAlign = 'left';
+                heartCtx.textBaseline = 'middle';
+                if ('letterSpacing' in heartCtx) heartCtx.letterSpacing = '0px';
+
+                const fadeDuration = 1050;
+                for (let i = 0; i < heartItems.length; i++) {
+                    const item = heartItems[i];
+                    const localTime = elapsed - item.appearAt;
+                    if (localTime < 0) continue;
+
+                    const t = Math.min(1, localTime / fadeDuration);
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    const pulse = 0.94 + 0.08 * Math.sin(elapsed * 0.0016 * item.pulseSpeed + item.pulsePhase);
+
+                    heartCtx.globalAlpha = Math.min(1, ease * pulse * 1.15);
+                    heartCtx.font = `${item.weight} ${item.fontSize}px 'Cormorant Garamond', 'JetBrains Mono', serif`;
+                    heartCtx.fillStyle = item.color;
+                    heartCtx.shadowColor = item.glow;
+                    heartCtx.shadowBlur = t < 1 ? 15 : 10;
+                    heartCtx.fillText(item.text, item.x, item.y);
+                }
+                heartCtx.restore();
+
+                if (elapsed > 6000 && !nextPageBtn.classList.contains('is-visible')) {
+                    nextPageBtn.classList.add('is-visible');
+                }
+
+                heartRaf = requestAnimationFrame(renderHeart);
+            }
+
+            function startHeartScreenAnimation() {
+                heartStarsRaf = cancelLoop(heartStarsRaf);
+                heartRaf = cancelLoop(heartRaf);
+                nextPageBtn.classList.remove('is-visible');
+                resizeHeartCanvas();
+                initHeartStars();
+                buildHeartItems();
+                heartStartTime = 0;
+                heartStarsRaf = requestAnimationFrame(renderHeartStars);
+                heartRaf = requestAnimationFrame(renderHeart);
+            }
+
+            // --- Screen 3: Dedication Stars & Floating Hearts ---
+            function resizeDedicationCanvas() {
+                const res = fitCanvas(dedicationCanvas, dedicationCtx, dedW, dedH);
+                const { width, height, scaleX, scaleY } = res;
+                dedW = width;
+                dedH = height;
+
+                if (dedStars.length && (scaleX !== 1 || scaleY !== 1)) {
+                    for (let i = 0; i < dedStars.length; i++) {
+                        dedStars[i].x *= scaleX;
+                        dedStars[i].y *= scaleY;
+                    }
+                }
+            }
+
+            function initDedicationCanvas() {
+                resizeDedicationCanvas();
+                dedStars = [];
+                for (let i = 0; i < 80; i++) {
+                    dedStars.push({
+                        x: Math.random() * dedW,
+                        y: Math.random() * dedH,
+                        r: 0.7 + Math.random() * 1.6,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 0.0012 + Math.random() * 0.0022
+                    });
+                }
+                dedHearts = [];
+                for (let i = 0; i < 18; i++) {
+                    dedHearts.push({
+                        x: Math.random() * dedW,
+                        y: Math.random() * dedH,
+                        size: 10 + Math.random() * 12,
+                        speedY: 0.35 + Math.random() * 0.65,
+                        driftPhase: Math.random() * Math.PI * 2,
+                        alpha: 0.16 + Math.random() * 0.32
+                    });
+                }
+            }
+
+            function drawMiniHeart(ctx, x, y, size, alpha) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.scale(size / 16, size / 16);
+                ctx.beginPath();
+                ctx.moveTo(0, 4);
+                ctx.bezierCurveTo(-8, -5, -16, 3, 0, 15);
+                ctx.bezierCurveTo(16, 3, 8, -5, 0, 4);
+                ctx.closePath();
+                ctx.fillStyle = `rgba(212, 140, 158, ${alpha.toFixed(3)})`;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function renderDedicationCanvas(timestamp) {
+                if (activeScreen !== 'dedication') {
+                    dedicationRaf = null;
+                    return;
+                }
+                if (!dedicationCtx) return;
+                if (dedW <= 1 || dedH <= 1) resizeDedicationCanvas();
+
+                dedicationCtx.clearRect(0, 0, dedW, dedH);
+
+                for (let i = 0; i < dedStars.length; i++) {
+                    const s = dedStars[i];
+                    const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(timestamp * s.speed + s.phase));
+                    dedicationCtx.beginPath();
+                    dedicationCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    dedicationCtx.fillStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
+                    dedicationCtx.fill();
+                }
+
+                for (let i = 0; i < dedHearts.length; i++) {
+                    const h = dedHearts[i];
+                    h.y -= h.speedY;
+                    const x = h.x + Math.sin(timestamp * 0.001 + h.driftPhase) * 14;
+                    if (h.y < -30) {
+                        h.y = dedH + 25;
+                        h.x = Math.random() * dedW;
+                    }
+                    drawMiniHeart(dedicationCtx, x, h.y, h.size, h.alpha);
+                }
+
+                dedicationRaf = requestAnimationFrame(renderDedicationCanvas);
+            }
+
+            function triggerHeartBurst(originEl) {
+                const rect = originEl.getBoundingClientRect();
+                const startX = rect.left + rect.width * 0.5;
+                const startY = rect.top + rect.height * 0.5;
+                const symbols = ['🍷', '🥂', '✨', '🌹', '🤎', '💫'];
+
+                for (let i = 0; i < 14; i++) {
+                    const el = document.createElement('span');
+                    el.className = 'burst-heart';
+                    el.textContent = symbols[i % symbols.length];
+                    el.style.left = startX + 'px';
+                    el.style.top = startY + 'px';
+                    const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.35;
+                    const dist = 80 + Math.random() * 130;
+                    el.style.setProperty('--dx', (Math.cos(angle) * dist).toFixed(1) + 'px');
+                    el.style.setProperty('--dy', (Math.sin(angle) * dist - 55).toFixed(1) + 'px');
+                    el.style.setProperty('--rot', ((Math.random() - 0.5) * 80).toFixed(0) + 'deg');
+                    el.style.fontSize = (0.95 + Math.random() * 0.85) + 'rem';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 1400);
+                }
+            }
+
+            // Single screen state controller
+            function setActiveScreen(screenId) {
+                activeScreen = screenId;
+
+                screenIntro.classList.toggle('is-active', screenId === 'intro');
+                screenHeart.classList.toggle('is-active', screenId === 'heart');
+                screenDedication.classList.toggle('is-active', screenId === 'dedication');
+
+                introStarsRaf = cancelLoop(introStarsRaf);
+                heartStarsRaf = cancelLoop(heartStarsRaf);
+                heartRaf = cancelLoop(heartRaf);
+                dedicationRaf = cancelLoop(dedicationRaf);
+
+                if (introTimerId) {
+                    clearTimeout(introTimerId);
+                    introTimerId = null;
+                }
+
+                introRunId++;
+
+                if (screenId === 'intro') {
+                    initIntroStars();
+                    introStarsRaf = requestAnimationFrame(renderIntroStars);
+                    startIntroSequence();
+                } else if (screenId === 'heart') {
+                    startHeartScreenAnimation();
+                } else if (screenId === 'dedication') {
+                    initDedicationCanvas();
+                    dedicationRaf = requestAnimationFrame(renderDedicationCanvas);
+                }
+            }
+
+            // Event bindings
+            enterBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setActiveScreen('heart');
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (activeScreen === 'intro' && e.key === 'Enter') {
+                    e.preventDefault();
+                    setActiveScreen('heart');
+                }
+            });
+
+            replayBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (activeScreen === 'heart') startHeartScreenAnimation();
+            });
+
+            nextPageBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setActiveScreen('dedication');
+            });
+
+            sendHeartBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sentHeartsCount += 1;
+                heartCounterEl.textContent = String(sentHeartsCount);
+                triggerHeartBurst(sendHeartBtn);
+                if (sentHeartsCount % 5 === 0) {
+                    showMilestoneToast(`Отправлено ${sentHeartsCount} сердечек для Ксюши ❤️`);
+                }
+            });
+
+            nextWarmBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                pickNextWarmNote();
+            });
+
+            backHeartBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setActiveScreen('heart');
+            });
+
+            replayAllBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sentHeartsCount = 0;
+                heartCounterEl.textContent = '0';
+                warmShownCount = 1;
+                shuffleWarmDeck('');
+                if (warmNoteTextEl) warmNoteTextEl.textContent = WARM_NOTES[0];
+                if (warmCounterEl) warmCounterEl.textContent = formatWarmCounter(warmShownCount);
+                setActiveScreen('intro');
+            });
+
+            window.addEventListener('resize', () => {
+                resizeIntroCanvas();
+                resizeHeartStarsCanvas();
+                resizeHeartCanvas();
+                resizeDedicationCanvas();
+                if (heartItems.length > 0) repositionHeartItems();
+            });
+
+            function boot() {
+                setActiveScreen('intro');
+            }
+
+            if (document.readyState === 'complete' || document.readyState === 'interactive') {
+                boot();
+            } else {
+                window.addEventListener('DOMContentLoaded', boot, { once: true });
+            }
+        })();
+    </script>
 </body>
 </html>
+```
