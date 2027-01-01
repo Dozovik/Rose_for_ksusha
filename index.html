@@ -2,91 +2,108 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#030303">
-<title>Секретное сообщение</title>
+<title>Для Ксюши</title>
 <style>
-:root{--red:#ed1638;--dim:#8b1025;--white:#eee}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;background:#030303;color:#eee;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow:hidden}
-body{display:grid;place-items:center}
-.screen{width:min(100%,760px);height:100%;min-height:100svh;position:relative;display:flex;align-items:center;justify-content:center;padding:22px}
-.boot{position:absolute;top:17%;left:8%;right:8%;font-size:clamp(10px,2.7vw,13px);line-height:1.9;color:#b9b9b9}
-.boot .pink{color:#f13a5a}.boot .green{color:#e8e8e8}
-.content{width:100%;text-align:center;transform:translateY(-1vh)}
-.prompt{font-size:clamp(11px,3vw,14px);color:#e9e9e9;margin-bottom:24px;letter-spacing:.02em}
-button{border:1px solid #ff3c5b;background:#b7082c;color:#fff;padding:13px 20px;font:600 12px ui-monospace,monospace;letter-spacing:.08em;box-shadow:0 0 18px #e9003330;cursor:pointer}
-button:active{transform:scale(.97)}
+html,body{margin:0;min-height:100%;background:#030303;color:#eee}
+body{min-height:100svh;display:grid;place-items:center;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:hidden}
+.screen{width:min(100%,760px);min-height:100svh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 18px 70px}
+.boot{position:absolute;top:12%;left:8%;right:8%;font-size:11px;line-height:1.9;color:#aaa}
+.boot span{color:#ef3151}
+.content{text-align:center;margin:auto 0;width:100%}
+.prompt{font-size:12px;color:#ddd;margin:0 0 24px;letter-spacing:.03em}
+button{border:1px solid #e52a4a;background:#a9082b;color:#fff;padding:14px 21px;font:600 12px ui-monospace,monospace;letter-spacing:.07em;box-shadow:0 0 20px #e9003330;cursor:pointer}
 .hint{font-size:9px;color:#777;margin-top:14px}
-.heart-wrap{display:none;position:relative;width:min(92vw,560px);height:min(112vw,590px);max-height:76svh;margin:auto;align-items:center;justify-content:center}
-.heart-wrap.show{display:flex;animation:appear 1.4s ease both}
-@keyframes appear{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
-#heart{width:100%;height:100%;overflow:visible}
-.word{font-family:Georgia,serif;font-size:9px;fill:#ee263f;opacity:.92;letter-spacing:.3px}
-.word.soft{fill:#a90d29;opacity:.8}
-.footer{position:absolute;bottom:5%;left:8%;right:8%;text-align:center;color:#5d5d5d;font-size:9px;letter-spacing:.12em}
-.message{display:none;color:#f1d7dc;font-family:Georgia,serif;font-size:clamp(18px,5vw,25px);line-height:1.55;text-align:center;padding:0 8%;text-shadow:0 0 18px #b20c2d}
-.message.show{display:block;animation:appear 1.2s ease both}
-.message small{display:block;margin-top:22px;font:10px ui-monospace,monospace;color:#9b5966;letter-spacing:.18em}
+.heart-wrap{display:none;width:min(94vw,560px);height:min(105vw,560px);max-height:68svh;align-items:center;justify-content:center}
+.heart-wrap.show{display:flex;animation:appear 1.1s ease both}
+svg{width:100%;height:100%;overflow:visible}
+.word{font-family:Georgia,'Times New Roman',serif;font-weight:600;fill:#d83a52;letter-spacing:.05px}
+.word.alt{fill:#a9213a}
+.word.light{fill:#ef6277}
+@keyframes appear{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.message{display:none;max-width:520px;color:#f0dce0;font-family:Georgia,serif;font-size:clamp(18px,5vw,25px);line-height:1.55;text-align:center;padding:0 8%;text-shadow:0 0 18px #b20c2d}
+.message.show{display:block;animation:appear 1.1s ease both}
+.message small{display:block;margin-top:22px;font:10px ui-monospace,monospace;color:#a75a69;letter-spacing:.16em}
+.footer{position:absolute;bottom:5%;left:8%;right:8%;text-align:center;color:#555;font-size:9px;letter-spacing:.12em}
 </style>
 </head>
 <body>
 <main class="screen">
- <div class="boot" id="boot">
-  <div class="pink">[system] Initializing heart.PROTOCOL_v2.0...</div>
-  <div>[status] <span class="green" id="status">LOADING</span></div>
- </div>
+ <div class="boot" id="boot"><div><span>[system]</span> Initializing heart.PROTOCOL...</div><div>[status] <span id="status">LOADING</span></div></div>
  <section class="content" id="intro">
   <div class="prompt">› Секретное сообщение для тебя. Открой его</div>
-  <button id="open">♙ СЕКРЕТНОЕ СООБЩЕНИЕ</button>
-  <div class="hint">(это просто нажми и всё)</div>
+  <button id="open">♥ СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+  <div class="hint">нажми, чтобы открыть</div>
  </section>
- <section class="heart-wrap" id="heartWrap">
-  <svg id="heart" viewBox="0 0 520 520" aria-label="Сердце из слов">
+ <section class="heart-wrap" id="heartWrap" aria-label="Сердце из слов">
+  <svg viewBox="0 0 520 520" role="img">
    <defs><clipPath id="heartClip"><path d="M260 455 C215 414 55 298 55 176 C55 91 120 48 190 58 C228 63 250 88 260 111 C270 88 292 63 330 58 C400 48 465 91 465 176 C465 298 305 414 260 455Z"/></clipPath></defs>
    <g id="words" clip-path="url(#heartClip)"></g>
   </svg>
  </section>
- <section class="message" id="message">
-   Ксюша, если бы я мог собрать все красивые слова мира, их всё равно было бы мало, чтобы описать, какая ты особенная.
-   <small>ЭТО СООБЩЕНИЕ — ТОЛЬКО ДЛЯ ТЕБЯ ♥</small>
- </section>
+ <section class="message" id="message">Ксюша, ты делаешь этот мир красивее просто тем, что ты в нём есть.<small>С ТЕПЛОМ И НЕЖНОСТЬЮ ♥</small></section>
  <div class="footer">[ PRIVATE MESSAGE // ONLY FOR YOU ]</div>
 </main>
 <script>
-const status=document.getElementById('status');
-setTimeout(()=>status.textContent='READY',950);
-const phrases=['I love you','Je t’aime','Te amo','Я тебя люблю','사랑해','Ti amo','Ich liebe dich','Ты особенная','My heart','Forever','愛してる','Seni seviyorum','You are my world','Моя радость','Beautiful soul','Mi amor','Always','幸福','Люблю','Kocham cię','Aşkım','You matter','♥'];
-const group=document.getElementById('words'), svgNS='http://www.w3.org/2000/svg';
-function inside(x,y){
- const X=(x-260)/205,Y=(y-255)/205;
+const statusEl=document.getElementById('status');
+setTimeout(()=>statusEl.textContent='READY',850);
+
+// Short phrases keep every line inside the silhouette and prevent collisions.
+const words=[
+ 'I love you','Te amo','Я люблю тебя','Je t’aime','Ti amo','愛してる',
+ 'Ich liebe dich','Seni seviyorum','Люблю тебя','사랑해','Mi amor',
+ 'Kocham cię','Forever','Моя радость','Aşkım','You are loved',
+ 'Mon amour','幸福','Я рядом','My heart','♥'
+];
+const ns='http://www.w3.org/2000/svg', group=document.getElementById('words');
+const path=document.querySelector('clipPath path');
+
+function heartInside(x,y){
+ // Standard implicit heart, mapped to the same proportions as the SVG silhouette.
+ const X=(x-260)/205, Y=(255-y)/205;
  return Math.pow(X*X+Y*Y-1,3)-X*X*Math.pow(Y,3)<=0;
 }
-function makeHeart(){
- group.innerHTML='';
- // dense staggered rows of words, clipped to a classic heart silhouette
- let row=0;
- for(let y=75;y<438;y+=17,row++){
-   for(let x=45+(row%2)*7;x<475;x+=52){
-    if(!inside(x,y))continue;
-    const t=document.createElementNS(svgNS,'text');
-    t.setAttribute('x',x);t.setAttribute('y',y);
-    t.setAttribute('text-anchor','middle');t.setAttribute('class',Math.random()>.72?'word soft':'word');
-    t.textContent=phrases[Math.floor(Math.random()*phrases.length)];
-    t.style.opacity='0';t.style.transition=`opacity ${.35+Math.random()*.9}s ease`;
-    group.appendChild(t);requestAnimationFrame(()=>setTimeout(()=>t.style.opacity='.92',Math.random()*900));
+function buildHeart(){
+ group.replaceChildren();
+ const rows=[];
+ // Find the exact horizontal span of the heart for each baseline.
+ for(let y=93;y<=420;y+=18){
+   let left=520,right=0;
+   for(let x=35;x<=485;x+=1){
+     if(heartInside(x,y)){left=Math.min(left,x);right=Math.max(right,x);}
    }
+   if(right-left>38) rows.push({y,left,right});
  }
+ rows.forEach((r,ri)=>{
+   const usable=r.right-r.left-16;
+   // Phrase count adapts to the width of the heart at this height.
+   const count=Math.max(1,Math.floor(usable/65));
+   const step=usable/count;
+   for(let j=0;j<count;j++){
+     const x=r.left+8+step*(j+.5);
+     const t=document.createElementNS(ns,'text');
+     t.setAttribute('x',x.toFixed(1));t.setAttribute('y',r.y);
+     t.setAttribute('text-anchor','middle');
+     t.setAttribute('font-size', usable<100?'8.2':'9.4');
+     t.setAttribute('class', ['word','word alt','word light'][((ri+j)%7===0)?2:((ri+j)%3===0?1:0)]);
+     t.textContent=words[(ri*3+j*5)%words.length];
+     t.style.opacity='0';t.style.transition=`opacity ${.35+(j%4)*.13}s ease`;
+     group.appendChild(t);
+     requestAnimationFrame(()=>setTimeout(()=>t.style.opacity='.96',Math.min(ri*42+j*75,1500)));
+   }
+ });
 }
 document.getElementById('open').addEventListener('click',()=>{
  document.getElementById('intro').style.display='none';
  document.getElementById('boot').style.display='none';
  document.getElementById('heartWrap').classList.add('show');
- makeHeart();
+ buildHeart();
  setTimeout(()=>{
    document.getElementById('heartWrap').style.display='none';
    document.getElementById('message').classList.add('show');
- },9000);
+ },10000);
 });
 </script>
 </body></html>
