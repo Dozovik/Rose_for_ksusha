@@ -1,50 +1,80 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#030303"><title>Для Ксюши</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030303">
+<title>Для Ксюши</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#030303;color:#eee}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#030303;color:#eee}
 body{min-height:100svh;display:grid;place-items:center;font-family:ui-monospace,Consolas,monospace}
 .screen{width:min(100%,760px);min-height:100svh;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 18px 70px}
-.boot{position:absolute;top:12%;left:8%;right:8%;font-size:11px;line-height:1.9;color:#aaa}.boot span{color:#ef3151}
-.content{text-align:center;margin:auto 0;width:100%}.prompt{font-size:12px;color:#ddd;margin:0 0 24px}
+.boot{position:absolute;top:12%;left:8%;right:8%;font-size:11px;line-height:1.9;color:#aaa}
+.boot span{color:#ef3151}
+.content{text-align:center;margin:auto 0;width:100%}
+.prompt{font-size:12px;color:#ddd;margin:0 0 24px}
 button{border:1px solid #e52a4a;background:#a9082b;color:#fff;padding:14px 21px;font:600 12px ui-monospace,monospace;letter-spacing:.07em;box-shadow:0 0 20px #e9003330;cursor:pointer}
 .hint{font-size:9px;color:#777;margin-top:14px}
 .heart-wrap{display:none;width:min(96vw,590px);height:min(110vw,590px);max-height:70svh;align-items:center;justify-content:center}
-.heart-wrap.show{display:flex;animation:appear 1.1s ease both}svg{width:100%;height:100%;overflow:visible}
+.heart-wrap.show{display:flex;animation:appear 1.1s ease both}
+svg{width:100%;height:100%;overflow:visible}
 .word{font-family:Georgia,'Times New Roman',serif;font-weight:600;fill:#d83a52}
 .word.alt{fill:#a9213a}.word.light{fill:#ed6277}
 @keyframes appear{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
 .message{display:none;max-width:520px;color:#f0dce0;font-family:Georgia,serif;font-size:clamp(18px,5vw,25px);line-height:1.55;text-align:center;padding:0 8%;text-shadow:0 0 18px #b20c2d}
-.message.show{display:block;animation:appear 1.1s ease both}.message small{display:block;margin-top:22px;font:10px ui-monospace,monospace;color:#a75a69;letter-spacing:.16em}
+.message.show{display:block;animation:appear 1.1s ease both}
+.message small{display:block;margin-top:22px;font:10px ui-monospace,monospace;color:#a75a69;letter-spacing:.16em}
 .footer{position:absolute;bottom:5%;left:8%;right:8%;text-align:center;color:#555;font-size:9px;letter-spacing:.12em}
-</style></head>
-<body><main class="screen">
-<div class="boot" id="boot"><div><span>[system]</span> Initializing heart.PROTOCOL...</div><div>[status] <span id="status">LOADING</span></div></div>
-<section class="content" id="intro"><div class="prompt">› Секретное сообщение для тебя. Открой его</div><button id="open">♥ СЕКРЕТНОЕ СООБЩЕНИЕ</button><div class="hint">нажми, чтобы открыть</div></section>
-<section class="heart-wrap" id="heartWrap"><svg viewBox="0 0 520 520" role="img" aria-label="Облако слов в форме сердца"><g id="words"></g></svg></section>
-<section class="message" id="message">Ксюша, ты делаешь этот мир красивее просто тем, что ты в нём есть.<small>С ТЕПЛОМ И НЕЖНОСТЬЮ ♥</small></section>
-<div class="footer">[ PRIVATE MESSAGE // ONLY FOR YOU ]</div>
+</style>
+</head>
+<body>
+<main class="screen">
+ <div class="boot" id="boot"><div><span>[system]</span> Initializing heart.PROTOCOL...</div><div>[status] <span id="status">LOADING</span></div></div>
+ <section class="content" id="intro"><div class="prompt">› Секретное сообщение для тебя. Открой его</div><button id="open">♥ СЕКРЕТНОЕ СООБЩЕНИЕ</button><div class="hint">нажми, чтобы открыть</div></section>
+ <section class="heart-wrap" id="heartWrap"><svg viewBox="0 0 520 520" role="img" aria-label="Облако слов в форме ровного сердца"><g id="words"></g></svg></section>
+ <section class="message" id="message">Ксюша, ты делаешь этот мир красивее просто тем, что ты в нём есть.<small>С ТЕПЛОМ И НЕЖНОСТЬЮ ♥</small></section>
+ <div class="footer">[ PRIVATE MESSAGE // ONLY FOR YOU ]</div>
 </main>
 <script>
 setTimeout(()=>document.getElementById('status').textContent='READY',850);
 const phrases=['I love you','Te amo','Я люблю тебя','Je t’aime','Ti amo','愛してる','Ich liebe dich','Seni seviyorum','Люблю тебя','사랑해','Mi amor','Kocham cię','Forever','Моя радость','Aşkım','Mon amour','My heart','幸福'];
 const ns='http://www.w3.org/2000/svg', group=document.getElementById('words');
 
-// Symmetric, classic ❤ silhouette. Words remain separate text elements,
-// arranged in centered rows whose width follows the heart contour.
-function inHeart(x,y){
- const X=(x-260)/190;
- const Y=(270-y)/190;
- return Math.pow(X*X+Y*Y-1,3)-X*X*Math.pow(Y,3)<=0;
+// A clean, symmetric ❤ outline. Sample the cubic curves into a polygon,
+// then calculate each text row's exact left/right intersection with it.
+const segments=[
+ [[260,455],[215,414],[55,298],[55,176]],
+ [[55,176],[55,91],[120,48],[190,58]],
+ [[190,58],[228,63],[250,88],[260,111]],
+ [[260,111],[270,88],[292,63],[330,58]],
+ [[330,58],[400,48],[465,91],[465,176]],
+ [[465,176],[465,298],[305,414],[260,455]]
+];
+function cubic(p0,p1,p2,p3,t){
+ const u=1-t;
+ return {x:u*u*u*p0[0]+3*u*u*t*p1[0]+3*u*t*t*p2[0]+t*t*t*p3[0],
+         y:u*u*u*p0[1]+3*u*u*t*p1[1]+3*u*t*t*p2[1]+t*t*t*p3[1]};
 }
-function horizontalSpan(y){
- let first=-1,last=-1;
- for(let x=20;x<=500;x+=0.5){
-  if(inHeart(x,y)){if(first<0)first=x;last=x;}
+const outline=[];
+segments.forEach((s,si)=>{
+ for(let k=0;k<100;k++){
+  const p=cubic(s[0],s[1],s[2],s[3],k/100);
+  outline.push(p);
  }
- return first<0?null:[first+8,last-8];
+});
+function spanAt(y){
+ const xs=[];
+ for(let i=0;i<outline.length;i++){
+  const a=outline[i],b=outline[(i+1)%outline.length];
+  if((a.y<=y&&b.y>y)||(b.y<=y&&a.y>y)){
+   const x=a.x+(y-a.y)*(b.x-a.x)/(b.y-a.y);
+   xs.push(x);
+  }
+ }
+ if(xs.length<2)return null;
+ xs.sort((a,b)=>a-b);
+ return [xs[0]+7,xs[xs.length-1]-7];
 }
 function buildHeart(){
  group.replaceChildren();
@@ -52,26 +82,30 @@ function buildHeart(){
  const fontSize=10.5,gap=10;
  ctx.font=`600 ${fontSize}px Georgia`;
  let row=0;
- for(let y=105;y<=435;y+=20){
-  const span=horizontalSpan(y);
-  if(!span||span[1]-span[0]<38)continue;
+ for(let y=91;y<=438;y+=21){
+  const span=spanAt(y);
+  if(!span||span[1]-span[0]<35)continue;
   const maxWidth=span[1]-span[0],items=[];
-  let total=0,attempt=0;
+  let used=0,attempt=0;
   while(attempt<phrases.length*2){
-   const phrase=phrases[(row*7+attempt*5)%phrases.length];
+   const phrase=phrases[(row*5+attempt*7)%phrases.length];
    const width=ctx.measureText(phrase).width;
-   const next=total+(items.length?gap:0)+width;
+   const next=used+(items.length?gap:0)+width;
    if(next>maxWidth)break;
-   items.push({phrase,width});total=next;attempt++;
+   items.push({phrase,width});used=next;attempt++;
   }
   if(items.length){
-   let x=(span[0]+span[1]-total)/2;
+   let x=(span[0]+span[1]-used)/2;
    items.forEach((item,j)=>{
     const node=document.createElementNS(ns,'text');
-    node.setAttribute('x',x+item.width/2);node.setAttribute('y',y);
-    node.setAttribute('text-anchor','middle');node.setAttribute('font-size',fontSize);
+    node.setAttribute('x',x+item.width/2);
+    node.setAttribute('y',y);
+    node.setAttribute('text-anchor','middle');
+    node.setAttribute('font-size',fontSize);
     node.setAttribute('class',(row+j)%8===0?'word light':((row+j)%3===0?'word alt':'word'));
-    node.textContent=item.phrase;node.style.opacity='0';node.style.transition=`opacity ${.35+(j%3)*.14}s ease`;
+    node.textContent=item.phrase;
+    node.style.opacity='0';
+    node.style.transition=`opacity ${.35+(j%3)*.14}s ease`;
     group.appendChild(node);
     requestAnimationFrame(()=>setTimeout(()=>node.style.opacity='.96',Math.min(row*38+j*42,1400)));
     x+=item.width+gap;
@@ -81,8 +115,15 @@ function buildHeart(){
  }
 }
 document.getElementById('open').addEventListener('click',()=>{
- document.getElementById('intro').style.display='none';document.getElementById('boot').style.display='none';
- document.getElementById('heartWrap').classList.add('show');buildHeart();
- setTimeout(()=>{document.getElementById('heartWrap').style.display='none';document.getElementById('message').classList.add('show')},10000);
+ document.getElementById('intro').style.display='none';
+ document.getElementById('boot').style.display='none';
+ document.getElementById('heartWrap').classList.add('show');
+ buildHeart();
+ setTimeout(()=>{
+  document.getElementById('heartWrap').style.display='none';
+  document.getElementById('message').classList.add('show');
+ },10000);
 });
-</script></body></html>
+</script>
+</body>
+</html>
